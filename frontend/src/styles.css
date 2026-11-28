@@ -1,1 +1,46 @@
-/* You can add global styles to this file, and also import other style files */
+:root { --ink: #14161c; --muted: #3f4552; --accent: #ffd60a; --glass: rgba(255, 255, 255, 0.82); }
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100vh; color: var(--ink); font: 100%/1.5 system-ui, sans-serif;
+  background: radial-gradient(circle at 10% 0%, #fff3b8, transparent 45%),
+    radial-gradient(circle at 90% 20%, #c9d3f5, transparent 45%), #eceef4;
+  background-attachment: fixed;
+}
+h1 { font-size: 2rem; line-height: 1.1; letter-spacing: -0.02em; }
+.panel {
+  background: var(--glass); border: 1px solid rgba(255, 255, 255, 0.9); border-radius: 24px;
+  padding: 1.25rem 1.5rem; margin-bottom: 1rem; overflow-x: auto;
+  backdrop-filter: blur(18px) saturate(160%); box-shadow: 0 12px 32px rgba(20, 22, 28, 0.08);
+}
+.center { min-height: 100vh; display: grid; place-items: center; padding: 1rem; }
+.login { width: min(28rem, 100%); display: grid; gap: 0.75rem; }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 2rem; flex-wrap: wrap; }
+.content { max-width: 70rem; margin: 0 auto; padding: 0 2rem 2rem; }
+.pills { display: flex; gap: 0.25rem; background: var(--glass); border-radius: 999px; padding: 0.25rem; }
+.pills a { padding: 0.4rem 1.1rem; border-radius: 999px; color: var(--ink); text-decoration: none; }
+.pills a.active { background: var(--ink); color: #fff; font-weight: 600; }
+button, input, select { font: inherit; padding: 0.55rem 1.1rem; border-radius: 999px; border: 1px solid #5b6270; background: #fff; color: var(--ink); }
+button { cursor: pointer; }
+button:active { transform: scale(0.97); }
+button:disabled { cursor: wait; opacity: 0.6; }
+button.primary { background: var(--accent); border-color: var(--ink); font-weight: 700; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.badge { display: inline-block; font-size: 0.75rem; font-weight: 700; vertical-align: middle; background: var(--accent); color: var(--ink); border-radius: 999px; padding: 0.15rem 0.7rem; letter-spacing: 0.01em; }
+.warning { border-left: 4px solid var(--accent); padding-left: 0.75rem; }
+.hint { color: var(--muted); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; }
+.tile h2, .tile h3 { font-size: 0.95rem; margin: 0; }
+.big { font-size: 2.5rem; line-height: 1.1; letter-spacing: -0.02em; margin: 0.35rem 0 0; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 0.5rem 0.75rem 0.5rem 0; border-bottom: 1px solid #d5d9e3; }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.35rem 1.5rem; }
+dt { color: var(--muted); }
+dd { margin: 0; font-weight: 600; }
+.bars { list-style: none; padding: 0; display: grid; gap: 0.5rem; }
+.bars li { display: grid; grid-template-columns: 12rem 1fr 4rem; align-items: center; gap: 0.75rem; }
+.bar { height: 0.75rem; background: #dfe2ea; border-radius: 999px; }
+.bar i { display: block; height: 100%; background: var(--ink); border-radius: 999px; }
+
+@media (prefers-reduced-transparency: reduce) { .panel, .pills { background: #fff; backdrop-filter: none; } }
+@media (prefers-contrast: more) { .panel, .pills { background: #fff; border: 2px solid var(--ink); } }
+@media (prefers-reduced-motion: reduce) { button:active { transform: none; } }
