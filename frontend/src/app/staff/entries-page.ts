@@ -38,12 +38,16 @@ const DASHES = ['', '8 5', '2 4']; // le linee si distinguono anche senza colore
       <section class="panel">
         <h2>Presenze stimate nella giornata</h2>
         <p class="hint">Ogni linea è un padiglione: i padiglioni non si sommano.</p>
+        <p class="chart-scale hint">Scala: linea in alto = {{ decimal(top()) }} presenze stimate, linea in basso = 0.</p>
         <svg class="chart" [attr.viewBox]="'0 0 ' + width + ' ' + height" role="img"
           aria-label="Grafico delle presenze stimate; gli stessi valori sono nella tabella qui sotto">
+          <line class="grid" x1="0" y1="3" [attr.x2]="width" y2="3" />
+          <line class="grid" x1="0" [attr.y1]="height - 3" [attr.x2]="width" [attr.y2]="height - 3" />
           @for (line of lines(); track line.code) {
             <polyline [attr.points]="line.points" [attr.stroke-dasharray]="line.dash" />
           }
         </svg>
+        <p class="chart-axis"><span>{{ stepTime(1) }}</span><span>{{ stepTime(17) }}</span><span>{{ stepTime(lastStep) }}</span></p>
         <ul class="legend">
           @for (line of lines(); track line.code) {
             <li>
@@ -87,8 +91,10 @@ export class EntriesPage {
     const entries = this.source.snapshot().hallEntries;
     return entries.length ? entries.reduce((a, b) => a + b, 0) : null;
   });
+  readonly lastStep = DAY_STEPS;
+  readonly top = computed(() => Math.max(1, ...this.views().flatMap((v) => v.series)));
   readonly lines = computed(() => {
-    const top = Math.max(1, ...this.views().flatMap((v) => v.series));
+    const top = this.top();
     return this.views().map((view, index) => ({
       code: view.code,
       dash: DASHES[index % DASHES.length],

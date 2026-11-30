@@ -57,6 +57,8 @@ dd { margin: 0; font-weight: 600; }
 .session-warning { background: var(--ink); color: #fff; font-weight: 700; border-radius: 16px; padding: 0.9rem 1.1rem; }
 .chart { width: 100%; height: auto; }
 .chart polyline { fill: none; stroke: var(--ink); stroke-width: 2.5; }
+.chart .grid { stroke: #8a91a0; stroke-width: 1; }
+.chart-axis { display: flex; justify-content: space-between; margin: 0.25rem 0 0; color: var(--muted); }
 .legend { list-style: none; padding: 0; display: flex; gap: 1.5rem; }
 .legend line { stroke: var(--ink); stroke-width: 2.5; }
 

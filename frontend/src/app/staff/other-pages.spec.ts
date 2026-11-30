@@ -27,6 +27,14 @@ describe('Ingressi e Stand', () => {
     expect(element.querySelectorAll('tbody tr').length).toBe(34);
   });
 
+  it('il grafico ha orari e scala leggibili', async () => {
+    const { element } = await render(EntriesPage, 14);
+    const axis = [...element.querySelectorAll('.chart-axis span')].map((s) => s.textContent!.trim());
+    expect(axis).toEqual(['09:15', '13:15', '17:30']);
+    expect(element.querySelector('.chart-scale')!.textContent).toContain('linea in alto = 950 presenze stimate');
+    expect(element.querySelectorAll('svg.chart line.grid').length).toBe(2);
+  });
+
   it('ingressi senza dati: trattini e spiegazione, nessun grafico', async () => {
     const { text, element } = await render(EntriesPage, 0);
     expect(text).toContain('—');

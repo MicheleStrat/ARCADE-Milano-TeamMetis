@@ -37,6 +37,16 @@ npx ng build
 2. Registrarla in `app.config.ts` al posto di quella demo, con il token `CONTRACTS`, `VISITS` o `KPI`. Le pagine non cambiano e l'etichetta demo sparisce da sola.
 3. Nel backend autorizzare il percorso in `SecurityConfig` e provare che un espositore non veda i dati di un altro.
 
+## Dashboard staff (BID-05)
+
+Specifica: `docs/superpowers/specs/2026-11-30-bid05-dashboard-staff-design.md`. Accesso di prova su `http://localhost:4200/staff/accesso` (ruolo `OPS`, nome operatore senza password; ogni persona usa un nome diverso).
+
+- **Tutti i dati sono una giornata inventata**, dalle 09:00 alle 17:30, che avanza di 15 minuti ogni 3 secondi. **Non rilegge i dati del 2025.**
+- Le **capienze sono di prova** (P1 1200, P2 900, P3 600, inventate), modificabili e valide solo sulla schermata. Con i valori iniziali l'allarme di P2 compare alle 11:45 e sparisce alle 13:30.
+- "Comandi della simulazione": Pausa, Ricomincia, Interrompi aggiornamenti.
+- Restano le regole di sessione: uscita dopo 15 minuti senza attività (avviso un minuto prima) e durata di 60 minuti (avviso 5 minuti prima).
+- Per usare dati veri: scrivere una sorgente che implementa `OpsSource` (`src/app/staff/ops-source.ts`) con `demo = false` e registrarla per il token `OPS_SOURCE`. Servono gli endpoint `/ops/*`; la cornice usa ancora `Simulation` per avviarsi e per i comandi di prova, che vanno rimossi insieme.
+
 ## Se il backend non parte su Windows
 
 Se Tomcat si ferma con `Unable to establish loopback connection`, Java non riesce a usare la cartella predefinita per un socket interno. Si può indicarne un'altra, esistente e scrivibile, prima di avviare il backend (PowerShell):
