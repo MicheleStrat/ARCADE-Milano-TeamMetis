@@ -3,11 +3,12 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../auth/auth.service';
 import { SessionStore } from '../auth/session.store';
 import { DataStatusBar } from './data-status';
+import { SessionWarnings } from './session-warnings';
 import { Simulation } from './simulation';
 
 @Component({
   selector: 'app-staff-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, DataStatusBar],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, DataStatusBar, SessionWarnings],
   template: `
     @if (session.status() === 'authenticated') {
       <header class="topbar">
@@ -20,6 +21,7 @@ import { Simulation } from './simulation';
         <button type="button" (click)="auth.logout()">Esci</button>
       </header>
       <main class="content">
+        <app-session-warnings />
         <app-data-status />
         <router-outlet />
         <section class="sim-controls" aria-labelledby="sim-title">
