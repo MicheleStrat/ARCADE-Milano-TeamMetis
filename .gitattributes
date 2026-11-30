@@ -1,0 +1,2 @@
+# Gli script eseguiti dentro i container Linux devono avere fine riga LF anche su Windows.
+*.sh text eol=lf
