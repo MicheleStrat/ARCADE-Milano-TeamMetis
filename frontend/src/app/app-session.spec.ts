@@ -5,7 +5,7 @@ import { Router, provideRouter } from '@angular/router';
 import { App } from './app';
 import { routes } from './app.routes';
 import { authInterceptor } from './auth/auth.interceptor';
-import { SessionStore } from './auth/session.store';
+import { SessionStore, exhibitorUser } from './auth/session.store';
 import { CHANNEL_FACTORY } from './auth/tab-sync';
 
 describe('applicazione e sessione', () => {
@@ -21,7 +21,7 @@ describe('applicazione e sessione', () => {
     const session = TestBed.inject(SessionStore);
     const router = TestBed.inject(Router);
     const fixture = TestBed.createComponent(App);
-    session.start('t', 7);
+    session.start('t', exhibitorUser(7));
     session.profile.set({ exhibitorId: 7, exhibitorCode: 'ESP7', legalName: 'Nome Riservato', categoryName: 'C' });
     await router.navigateByUrl('/visite');
     await fixture.whenStable();

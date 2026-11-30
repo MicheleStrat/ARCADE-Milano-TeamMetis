@@ -2,7 +2,7 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom, timeout } from 'rxjs';
 import { API } from './auth.interceptor';
-import { Notice, PortalProfile, SessionStore } from './session.store';
+import { Notice, PortalProfile, SessionStore, SessionUser, exhibitorUser, staffUser } from './session.store';
 import { TabSync } from './tab-sync';
 
 const LOGOUT_TIMEOUT_MS = 10_000;
@@ -15,21 +15,11 @@ export class AuthService {
   private sendingToken: string | null = null;
   private successNotice: Notice = 'logged-out';
 
-  /** Accesso di prova: esiste solo se il backend gira con il profilo dev. */
+  /** Accesso di prova degli espositori: esiste solo se il backend gira con il profilo dev. */
   async login(exhibitorId: number): Promise<boolean> {
-    try {
-      const response = await firstValueFrom(
-        this.http.post<{ accessToken: string }>(`${API}/dev/token`, {
-          username: 'portale',
-          roles: ['EXHIBITOR'],
-          exhibitorId,
-        }),
-      );
-      this.session.start(response.accessToken, exhibitorId);
-    } catch {
-      this.session.notice.set('login-failed');
-      return false;
-    }
+    const opened = await this.openSession(
+      { username: 'portale', roles: ['EXHIBITOR'], exhibitorId }, exhibitorUser(exhibitorId));
+    if (!opened) return false;
     try {
       this.session.profile.set(await firstValueFrom(this.http.get<PortalProfile>(`${API}/portal/me`)));
       return true;
@@ -40,8 +30,40 @@ export class AuthService {
     }
   }
 
+  /** Accesso di prova dello staff. Il prefisso `staff-` evita nomi uguali a quelli degli espositori. */
+  async loginStaff(operator: string): Promise<boolean> {
+    const user = staffUser(operator);
+    if (!(await this.openSession({ username: user.name, roles: ['OPS'] }, user))) return false;
+    try {
+      const me = await firstValueFrom(this.http.get<{ roles: string[] }>(`${API}/me`));
+      if (me.roles.includes('OPS')) return true;
+      await this.logout('forbidden');
+    } catch {
+      await this.logout('login-failed');
+    }
+    return false;
+  }
+
+  private async openSession(body: object, user: SessionUser): Promise<boolean> {
+    try {
+      const response = await firstValueFrom(
+        this.http.post<{ accessToken: string; expiresInSeconds?: number }>(`${API}/dev/token`, body));
+      this.session.start(response.accessToken, user, response.expiresInSeconds);
+      return true;
+    } catch {
+      this.session.lastArea = user.area;
+      this.session.notice.set('login-failed');
+      return false;
+    }
+  }
+
   async logout(successNotice: Notice = 'logged-out'): Promise<void> {
     if (this.session.status() !== 'authenticated') return;
+    // Token già scaduto: la sessione è finita sul server e le altre non vanno toccate.
+    if (this.session.isExpired()) {
+      this.session.clear('expired');
+      return;
+    }
     this.successNotice = successNotice;
     this.session.lock();
     await this.send();
@@ -58,9 +80,9 @@ export class AuthService {
     try {
       await firstValueFrom(this.http.post(`${API}/auth/logout`, null).pipe(timeout(LOGOUT_TIMEOUT_MS)));
       if (this.session.token !== token) return; // risposta di una sessione vecchia
-      const exhibitorId = this.session.exhibitorId!;
+      const user = this.session.user!.name;
       this.session.clear(this.successNotice);
-      this.tabs.announceLogout(exhibitorId);
+      this.tabs.announceLogout(user);
     } catch (error) {
       if (this.session.token !== token) return;
       if (error instanceof HttpErrorResponse && error.status === 401) this.session.clear('ended');

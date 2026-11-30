@@ -91,15 +91,15 @@ Responsabile: Alessandro. **Nel repository c'è già un backend Spring Boot**, s
 
 ## BID-05 — Dashboard operativa per lo staff (`#28`, aperta)
 
-Responsabile: Mattia. Non iniziata (al 30/11 il codice Angular riguarda solo il portale di BID-06). Dipende dagli endpoint `/ops/*` e `/kpi/*` di BID-04, che al 16/11 non esistevano. La schermata "Live e mappa" del BAD è per la sola direzione (riferito da Fabrizio il 28/11).
+Responsabile: Mattia. **Prima versione sul ramo `task-05`** (30/11), non ancora unita a `BID`: dashboard in `frontend/` (`/staff`), con **dati demo** da una giornata simulata, che non rilegge il 2025. Specifica e piano in `docs/superpowers/`. Dipende dagli endpoint `/ops/*` e `/kpi/*` di BID-04, che al 16/11 non esistevano. La schermata "Live e mappa" del BAD è per la sola direzione (riferito da Fabrizio il 28/11).
 
-| Issue | Task | Stato |
-|---|---|---|
-| `#29` | BID-05-01 Visualizzare ingressi e visitatori presenti secondo le definizioni concordate. | Aperta |
-| `#30` | BID-05-02 Mostrare i dati aggregati per padiglione. | Aperta |
-| `#31` | BID-05-03 Evidenziare i picchi di presenza e l'andamento degli accessi. | Aperta |
-| `#32` | BID-05-04 Visualizzare le visite registrate presso gli stand. | Aperta |
-| `#33` | BID-05-05 Collegare le viste alle API e gestire l'aggiornamento dei dati. | Aperta |
+| Issue | Task | Stato | Note |
+|---|---|---|---|
+| `#29` | BID-05-01 Visualizzare ingressi e visitatori presenti secondo le definizioni concordate. | Aperta | Ingressi e presenze **stimate** con dati demo. Le definizioni (SHARED-01) vanno ricontrollate prima dei dati veri. |
+| `#30` | BID-05-02 Mostrare i dati aggregati per padiglione. | Aperta | Riquadri e avvisi al 90% con dati demo e capienze di prova inventate. |
+| `#31` | BID-05-03 Evidenziare i picchi di presenza e l'andamento degli accessi. | Aperta | Grafico, tabella e picco per padiglione, con dati demo. |
+| `#32` | BID-05-04 Visualizzare le visite registrate presso gli stand. | Aperta | Classifica e visite per ora, con dati demo. |
+| `#33` | BID-05-05 Collegare le viste alle API e gestire l'aggiornamento dei dati. | Aperta | **Parziale**: aggiornamento e "dati non aggiornati" sulla simulazione; collegamento alle API da fare. |
 
 ## BID-06 — Portale web per gli espositori (`#34`, aperta)
 

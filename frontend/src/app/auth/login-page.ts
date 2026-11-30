@@ -1,19 +1,13 @@
 import { Component, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from './auth.service';
-import { Notice, SessionStore } from './session.store';
+import { NOTICE_MESSAGES } from './messages';
+import { SessionStore } from './session.store';
 
 export function parseExhibitorId(text: string): number | null {
   const value = text.trim();
   return /^[1-9]\d{0,8}$/.test(value) ? Number(value) : null;
 }
-
-const MESSAGES: Record<NonNullable<Notice>, string> = {
-  'logged-out': 'Sei uscito. Le tue sessioni sono state chiuse.',
-  ended: 'Sessione terminata. Accedi di nuovo.',
-  'not-found': 'Espositore non trovato.',
-  'login-failed': 'Accesso non riuscito. Controlla che il backend sia avviato con il profilo dev.',
-};
 
 @Component({
   selector: 'app-login-page',
@@ -31,15 +25,17 @@ const MESSAGES: Record<NonNullable<Notice>, string> = {
           <p role="alert">Inserisci un numero intero maggiore di zero.</p>
         }
         <button class="primary" type="submit" [disabled]="busy()">Entra</button>
+        <a routerLink="/staff/accesso">Accesso staff</a>
       </form>
     </main>
   `,
+  imports: [RouterLink],
 })
 export class LoginPage {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   readonly session = inject(SessionStore);
-  readonly messages = MESSAGES;
+  readonly messages = NOTICE_MESSAGES;
   readonly busy = signal(false);
   readonly invalid = signal(false);
 

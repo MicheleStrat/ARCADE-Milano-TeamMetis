@@ -1,7 +1,7 @@
 import { Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
-import { SessionStore } from '../auth/session.store';
+import { SessionStore, exhibitorUser } from '../auth/session.store';
 import { PortalContract, PortalKpi, PortalVisit } from '../data/models';
 import { CONTRACTS, DataSource, KPI, VISITS } from '../data/sources';
 import { DEMO_CONTRACTS, DEMO_KPI, DEMO_VISITS } from '../data/demo-data';
@@ -24,7 +24,7 @@ async function render(
     ],
   });
   const session = TestBed.inject(SessionStore);
-  session.start('t', 7);
+  session.start('t', exhibitorUser(7));
   session.profile.set({ exhibitorId: 7, exhibitorCode: 'ESP7', legalName: 'Nome Vero', categoryName: 'Categoria' });
   const fixture = TestBed.createComponent(page);
   await fixture.whenStable();

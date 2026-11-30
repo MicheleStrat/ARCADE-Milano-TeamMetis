@@ -40,6 +40,29 @@ dd { margin: 0; font-weight: 600; }
 .bars li { display: grid; grid-template-columns: 12rem 1fr 4rem; align-items: center; gap: 0.75rem; }
 .bar { height: 0.75rem; background: #dfe2ea; border-radius: 999px; }
 .bar i { display: block; height: 100%; background: var(--ink); border-radius: 999px; }
+.data-status { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
+.data-status.not-current { background: var(--ink); color: #fff; border-radius: 16px; padding: 0.75rem 1rem; }
+.pavilions { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+.pavilion { margin-bottom: 0; }
+.pavilion.over { background: var(--accent); border: 4px solid var(--ink); }
+.huge { font-size: 4.5rem; line-height: 1; font-weight: 700; letter-spacing: -0.03em; margin: 0.25rem 0; }
+.alarm-tag { font-weight: 800; }
+.alert-line { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; font-size: 1.25rem;
+  background: var(--accent); border: 3px solid var(--ink); border-radius: 16px; padding: 0.75rem 1rem; }
+.all-clear { background: var(--glass); border-radius: 16px; padding: 0.75rem 1rem; font-weight: 600; }
+.settings { display: flex; gap: 1rem; flex-wrap: wrap; }
+.settings label { display: grid; gap: 0.35rem; }
+.sim-controls { border: 2px dashed #5b6270; border-radius: 16px; padding: 0.75rem 1.25rem 1.25rem; }
+.sim-controls button { margin-right: 0.5rem; }
+.session-warning { background: var(--ink); color: #fff; font-weight: 700; border-radius: 16px; padding: 0.9rem 1.1rem; }
+.chart { width: 100%; height: auto; }
+.chart polyline { fill: none; stroke: var(--ink); stroke-width: 2.5; }
+.chart .grid { stroke: #8a91a0; stroke-width: 1; }
+.chart-axis { display: flex; justify-content: space-between; margin: 0.25rem 0 0; color: var(--muted); }
+.old-data { font-weight: 700; border-top: 2px dashed var(--ink); padding-top: 0.4rem; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0; }
+.legend { list-style: none; padding: 0; display: flex; gap: 1.5rem; }
+.legend line { stroke: var(--ink); stroke-width: 2.5; }
 
 @media (prefers-reduced-transparency: reduce) { .panel, .pills { background: #fff; backdrop-filter: none; } }
 @media (prefers-contrast: more) { .panel, .pills { background: #fff; border: 2px solid var(--ink); } }

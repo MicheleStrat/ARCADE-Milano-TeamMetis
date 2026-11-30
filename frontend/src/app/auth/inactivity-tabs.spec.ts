@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { authInterceptor } from './auth.interceptor';
 import { IDLE_LIMIT_MS, InactivityWatcher } from './inactivity';
-import { SessionStore } from './session.store';
+import { SessionStore, exhibitorUser } from './session.store';
 import { CHANNEL_FACTORY, ChannelLike } from './tab-sync';
 
 const MINUTE = 60_000;
@@ -15,7 +15,7 @@ describe('inattività con più schede', () => {
   let channel: ChannelLike;
   let sent: unknown[];
 
-  const otherTab = (exhibitorId: number) => channel.onmessage!({ data: { type: 'activity', exhibitorId } });
+  const otherTab = (id: number) => channel.onmessage!({ data: { type: 'activity', user: `espositore-${id}` } });
   const logoutRequests = () => server.match('/api/v1/auth/logout').length;
   // Conta i segnali inviati; quelli già annullati da un logout non si possono completare.
   const answerPings = () => {
@@ -37,7 +37,7 @@ describe('inattività con più schede', () => {
     });
     session = TestBed.inject(SessionStore);
     server = TestBed.inject(HttpTestingController);
-    session.start('token-segreto', 7);
+    session.start('token-segreto', exhibitorUser(7));
     watcher = TestBed.inject(InactivityWatcher);
     watcher.start();
   });
@@ -87,7 +87,7 @@ describe('inattività con più schede', () => {
   it('avvisa le altre schede al massimo ogni 5 secondi, senza token', () => {
     document.dispatchEvent(new Event('keydown'));
     document.dispatchEvent(new Event('mousemove'));
-    expect(sent).toEqual([{ type: 'activity', exhibitorId: 7 }]);
+    expect(sent).toEqual([{ type: 'activity', user: 'espositore-7' }]);
     vi.advanceTimersByTime(6_000);
     document.dispatchEvent(new Event('keydown'));
     expect(sent.length).toBe(2);

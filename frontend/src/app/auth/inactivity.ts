@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { API } from './auth.interceptor';
 import { AuthService } from './auth.service';
@@ -7,6 +7,7 @@ import { SessionStore } from './session.store';
 import { TabSync } from './tab-sync';
 
 export const IDLE_LIMIT_MS = 15 * 60_000;
+export const IDLE_WARNING_MS = 14 * 60_000;
 const PING_EVERY_MS = 60_000;
 const CHECK_EVERY_MS = 5_000;
 const ANNOUNCE_EVERY_MS = 5_000;
@@ -31,6 +32,9 @@ export class InactivityWatcher {
   private lastAnnounce = 0;
   private activeSincePing = false;
 
+  /** Vero nell'ultimo minuto prima dell'uscita per inattività. */
+  readonly idleWarning = signal(false);
+
   private readonly onActivity = () => {
     // Prima il controllo: dopo una sospensione un movimento non deve riattivare la sessione.
     if (this.expired()) {
@@ -38,10 +42,10 @@ export class InactivityWatcher {
       return;
     }
     this.markActive();
-    const id = this.session.exhibitorId;
-    if (id !== null && Date.now() - this.lastAnnounce >= ANNOUNCE_EVERY_MS) {
+    const user = this.session.user;
+    if (user && Date.now() - this.lastAnnounce >= ANNOUNCE_EVERY_MS) {
       this.lastAnnounce = Date.now();
-      this.tabs.announceActivity(id);
+      this.tabs.announceActivity(user.name);
     }
   };
 
@@ -59,6 +63,7 @@ export class InactivityWatcher {
   }
 
   stop(): void {
+    this.idleWarning.set(false);
     clearInterval(this.timer);
     this.otherTabs?.unsubscribe();
     for (const name of EVENTS) document.removeEventListener(name, this.onActivity);
@@ -67,6 +72,17 @@ export class InactivityWatcher {
   private markActive(): void {
     this.lastActivity = Date.now();
     this.activeSincePing = true;
+    if (this.idleWarning()) {
+      // Chiudendo l'avviso si avvisa subito il server, senza aspettare il segnale periodico.
+      this.idleWarning.set(false);
+      this.ping();
+    }
+  }
+
+  private ping(): void {
+    this.activeSincePing = false;
+    this.lastPing = Date.now();
+    this.http.get(`${API}/me`).subscribe({ error: () => {} });
   }
 
   private expired(): boolean {
@@ -76,10 +92,9 @@ export class InactivityWatcher {
   private check(): void {
     if (this.expired()) {
       void this.auth.logout();
-    } else if (this.activeSincePing && Date.now() - this.lastPing >= PING_EVERY_MS) {
-      this.activeSincePing = false;
-      this.lastPing = Date.now();
-      this.http.get(`${API}/me`).subscribe({ error: () => {} });
+      return;
     }
+    this.idleWarning.set(Date.now() - this.lastActivity >= IDLE_WARNING_MS);
+    if (this.activeSincePing && Date.now() - this.lastPing >= PING_EVERY_MS) this.ping();
   }
 }

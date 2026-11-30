@@ -1,7 +1,7 @@
 import { Injector, runInInjectionContext } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Subject, throwError } from 'rxjs';
-import { SessionStore } from '../auth/session.store';
+import { SessionStore, exhibitorUser } from '../auth/session.store';
 import { byDayHour, byStand, totalVisits, yearsDesc } from './aggregate';
 import { loadRows } from './load-rows';
 import { PortalVisit } from './models';
@@ -36,7 +36,7 @@ describe('dati', () => {
 
     beforeEach(() => {
       session = TestBed.inject(SessionStore);
-      session.start('t', 7);
+      session.start('t', exhibitorUser(7));
     });
 
     it('una risposta arrivata dopo il logout viene scartata', () => {

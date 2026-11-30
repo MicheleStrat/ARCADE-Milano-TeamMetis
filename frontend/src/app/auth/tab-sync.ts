@@ -20,23 +20,23 @@ export class TabSync {
   private readonly channel = inject(CHANNEL_FACTORY)();
   private readonly activity = new Subject<void>();
 
-  /** Attività dello stesso espositore in un'altra scheda. */
+  /** Attività dello stesso utente in un'altra scheda. */
   readonly activity$ = this.activity.asObservable();
 
   constructor() {
     this.channel.onmessage = ({ data }) => {
-      const message = data as { type?: string; exhibitorId?: number };
-      if (message?.exhibitorId !== this.session.exhibitorId) return;
+      const message = data as { type?: string; user?: string };
+      if (!this.session.user || message?.user !== this.session.user.name) return;
       if (message.type === 'logout') this.session.clear('ended');
       else if (message.type === 'activity') this.activity.next();
     };
   }
 
-  announceLogout(exhibitorId: number): void {
-    this.channel.postMessage({ type: 'logout', exhibitorId });
+  announceLogout(user: string): void {
+    this.channel.postMessage({ type: 'logout', user });
   }
 
-  announceActivity(exhibitorId: number): void {
-    this.channel.postMessage({ type: 'activity', exhibitorId });
+  announceActivity(user: string): void {
+    this.channel.postMessage({ type: 'activity', user });
   }
 }

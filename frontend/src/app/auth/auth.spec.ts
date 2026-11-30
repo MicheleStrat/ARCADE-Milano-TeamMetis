@@ -64,7 +64,7 @@ describe('accesso e logout', () => {
     expect(session.status()).toBe('anonymous');
     expect(session.token).toBeNull();
     expect(session.notice()).toBe('logged-out');
-    expect(sent).toEqual([{ type: 'logout', exhibitorId: 7 }]);
+    expect(sent).toEqual([{ type: 'logout', user: 'espositore-7' }]);
   });
 
   it('se il server non risponde resta "non confermato" e Riprova funziona', async () => {
@@ -157,9 +157,9 @@ describe('accesso e logout', () => {
 
   it("l'avviso di un'altra scheda chiude solo lo stesso espositore", async () => {
     await enter();
-    channel.onmessage!({ data: { type: 'logout', exhibitorId: 8 } });
+    channel.onmessage!({ data: { type: 'logout', user: 'espositore-8' } });
     expect(session.status()).toBe('authenticated');
-    channel.onmessage!({ data: { type: 'logout', exhibitorId: 7 } });
+    channel.onmessage!({ data: { type: 'logout', user: 'espositore-7' } });
     expect(session.status()).toBe('anonymous');
     expect(session.notice()).toBe('ended');
   });
