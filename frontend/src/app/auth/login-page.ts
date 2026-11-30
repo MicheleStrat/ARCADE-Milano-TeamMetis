@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from './auth.service';
 import { NOTICE_MESSAGES } from './messages';
 import { SessionStore } from './session.store';
@@ -25,9 +25,11 @@ export function parseExhibitorId(text: string): number | null {
           <p role="alert">Inserisci un numero intero maggiore di zero.</p>
         }
         <button class="primary" type="submit" [disabled]="busy()">Entra</button>
+        <a routerLink="/staff/accesso">Accesso staff</a>
       </form>
     </main>
   `,
+  imports: [RouterLink],
 })
 export class LoginPage {
   private readonly auth = inject(AuthService);
