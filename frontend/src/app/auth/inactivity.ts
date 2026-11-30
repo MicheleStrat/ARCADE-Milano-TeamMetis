@@ -38,10 +38,10 @@ export class InactivityWatcher {
       return;
     }
     this.markActive();
-    const id = this.session.exhibitorId;
-    if (id !== null && Date.now() - this.lastAnnounce >= ANNOUNCE_EVERY_MS) {
+    const user = this.session.user;
+    if (user && Date.now() - this.lastAnnounce >= ANNOUNCE_EVERY_MS) {
       this.lastAnnounce = Date.now();
-      this.tabs.announceActivity(id);
+      this.tabs.announceActivity(user.name);
     }
   };
 

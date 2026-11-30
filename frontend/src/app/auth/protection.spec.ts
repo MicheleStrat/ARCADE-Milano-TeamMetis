@@ -7,7 +7,7 @@ import { authInterceptor } from './auth.interceptor';
 import { IDLE_LIMIT_MS, InactivityWatcher } from './inactivity';
 import { parseExhibitorId } from './login-page';
 import { reloadOnRestore } from './restore';
-import { SessionStore } from './session.store';
+import { SessionStore, exhibitorUser } from './session.store';
 import { CHANNEL_FACTORY } from './tab-sync';
 
 describe('protezione delle pagine', () => {
@@ -37,7 +37,7 @@ describe('protezione delle pagine', () => {
 
   it('con la sessione si entra, dopo il logout non più', async () => {
     const router = TestBed.inject(Router);
-    session.start('t', 7);
+    session.start('t', exhibitorUser(7));
     await router.navigateByUrl('/visite');
     expect(router.url).toBe('/visite');
     session.clear('logged-out');
@@ -66,7 +66,7 @@ describe('protezione delle pagine', () => {
 
     beforeEach(() => {
       vi.useFakeTimers();
-      session.start('t', 7);
+      session.start('t', exhibitorUser(7));
       watcher = TestBed.inject(InactivityWatcher);
       watcher.start();
     });

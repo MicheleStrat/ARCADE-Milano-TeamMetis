@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { guestGuard, sessionGuard } from './auth/guards';
+import { areaGuard, guestGuard } from './auth/guards';
 import { LoginPage } from './auth/login-page';
 import { ContractPage } from './pages/contract-page';
 import { Shell } from './pages/shell';
@@ -11,8 +11,8 @@ export const routes: Routes = [
   {
     path: '',
     component: Shell,
-    canActivate: [sessionGuard],
-    canActivateChild: [sessionGuard],
+    canActivate: [areaGuard('exhibitor')],
+    canActivateChild: [areaGuard('exhibitor')],
     children: [
       { path: 'riepilogo', component: SummaryPage },
       { path: 'visite', component: VisitsPage },
