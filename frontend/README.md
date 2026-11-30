@@ -1,59 +1,48 @@
-# ArcadePortale
+# Portale espositori (BID-06)
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.31.
+Applicazione Angular 21. Specifica: `docs/superpowers/specs/2026-11-28-bid06-portale-espositori-design.md`.
 
-## Development server
+## Cosa fa oggi
 
-To start a local development server, run:
+- **Dal backend vero:** accesso di prova, logout e profilo.
+- **Dati demo (inventati):** Riepilogo, Visite e Contratto. L'etichetta "dati demo" lo segnala.
+- La separazione dei dati tra espositori (`#39`) **non è completata**: richiede gli endpoint `/portal/me/**` e i loro test.
 
-```bash
-ng serve
-```
+## Avvio
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+Servono Node 24 e il backend avviato con il profilo `dev` (vedi `backend/README.md`), sulla porta 8080.
 
 ```bash
-ng generate component component-name
+cd frontend
+npm install
+npx ng serve
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Il portale è su `http://localhost:4200`. Le richieste a `/api` vanno al backend con il proxy di sviluppo (`proxy.conf.json`).
+
+**L'accesso di prova non chiede una password** e permette di entrare come qualunque espositore: va usato solo per lo sviluppo. Il backend con il profilo `dev` non va messo online.
+
+Il token resta solo in memoria: ricaricando la pagina si rifà l'accesso.
+
+## Test e build
 
 ```bash
-ng generate --help
+npx ng test --watch=false
+npx ng build
 ```
 
-## Building
+## Collegare un endpoint vero
 
-To build the project run:
+1. Scrivere una sorgente che implementa `DataSource<T>` (`src/app/data/sources.ts`) con `demo = false` e legge l'endpoint con `HttpClient`: il token lo aggiunge l'interceptor.
+2. Registrarla in `app.config.ts` al posto di quella demo, con il token `CONTRACTS`, `VISITS` o `KPI`. Le pagine non cambiano e l'etichetta demo sparisce da sola.
+3. Nel backend autorizzare il percorso in `SecurityConfig` e provare che un espositore non veda i dati di un altro.
 
-```bash
-ng build
+## Se il backend non parte su Windows
+
+Se Tomcat si ferma con `Unable to establish loopback connection`, Java non riesce a usare la cartella predefinita per un socket interno. Si può indicarne un'altra, esistente e scrivibile, prima di avviare il backend (PowerShell):
+
+```powershell
+$env:JAVA_TOOL_OPTIONS = "-Djdk.net.unixdomain.tmpdir=C:/percorso/di/una/cartella"
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+È successo il 30/11 sul computer di sviluppo; non dipende dal codice del progetto.
