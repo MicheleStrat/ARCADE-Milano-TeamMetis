@@ -3,7 +3,7 @@ import { DASH, decimal } from '../format/format';
 import { OPS_SOURCE, PavilionCode } from './ops-source';
 import { DWELL_OPTIONS, MAX_CAPACITY, Trend, dataStatus, stepTime } from './rules';
 import { StaffSettings } from './settings';
-import { alertsOf, pavilionViews } from './views';
+import { pavilionViews } from './views';
 
 const TRENDS = { up: '↑ in aumento', down: '↓ in calo', stable: '→ stabile' };
 
@@ -12,21 +12,6 @@ const TRENDS = { up: '↑ in aumento', down: '↓ in calo', stable: '→ stabile
   template: `
     <h1>Affollamento</h1>
     <p class="hint">Presenze stimate: persone entrate negli ultimi {{ settings.dwell() }} minuti. I padiglioni non si sommano.</p>
-
-    <section class="alerts" aria-live="assertive">
-      @for (view of alerts(); track view.code) {
-        <p class="alert-line"><span aria-hidden="true">⚠</span>
-          <strong>ALLARME {{ view.name }}: {{ view.percent }}%</strong>
-          @if (status() !== 'current') { <span>(dati delle {{ time() }})</span> }
-        </p>
-      } @empty {
-        @if (status() === 'current') {
-          <p class="all-clear">Nessun padiglione al 90% o oltre (stima delle {{ time() }})</p>
-        } @else {
-          <p class="panel">La situazione attuale non è nota.</p>
-        }
-      }
-    </section>
 
     <div class="pavilions">
       @for (view of views(); track view.code) {
@@ -39,6 +24,7 @@ const TRENDS = { up: '↑ in aumento', down: '↓ in calo', stable: '→ stabile
           } @else {
             <p><strong>{{ decimal(view.presence) }}</strong> presenze stimate su {{ decimal(view.capacity) }}</p>
             <p>Ultima mezz’ora: {{ trend(view.trend) }}</p>
+            @if (status() !== 'current') { <p class="old-data">Dati delle {{ time() }}, non attuali</p> }
           }
         </section>
       }
@@ -79,7 +65,6 @@ export class CrowdPage {
   readonly time = computed(() => (this.source.snapshot().step ? stepTime(this.source.snapshot().step) : DASH));
   readonly views = computed(() =>
     pavilionViews(this.source.snapshot(), this.settings.capacities(), this.settings.dwell()));
-  readonly alerts = computed(() => alertsOf(this.views()));
 
   trend(trend: Trend): string {
     return trend ? TRENDS[trend] : `${DASH} (non disponibile)`;

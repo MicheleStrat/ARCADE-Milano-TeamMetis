@@ -2,13 +2,14 @@ import { Component, OnInit, computed, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../auth/auth.service';
 import { SessionStore } from '../auth/session.store';
+import { AlertBand } from './alert-band';
 import { DataStatusBar } from './data-status';
 import { SessionWarnings } from './session-warnings';
 import { Simulation } from './simulation';
 
 @Component({
   selector: 'app-staff-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, DataStatusBar, SessionWarnings],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, DataStatusBar, SessionWarnings, AlertBand],
   template: `
     @if (session.status() === 'authenticated') {
       <header class="topbar">
@@ -23,6 +24,7 @@ import { Simulation } from './simulation';
       <main class="content">
         <app-session-warnings />
         <app-data-status />
+        <app-alert-band />
         <router-outlet />
         <section class="sim-controls" aria-labelledby="sim-title">
           <h2 id="sim-title">Comandi della simulazione</h2>

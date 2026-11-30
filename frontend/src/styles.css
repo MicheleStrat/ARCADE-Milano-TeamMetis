@@ -59,6 +59,8 @@ dd { margin: 0; font-weight: 600; }
 .chart polyline { fill: none; stroke: var(--ink); stroke-width: 2.5; }
 .chart .grid { stroke: #8a91a0; stroke-width: 1; }
 .chart-axis { display: flex; justify-content: space-between; margin: 0.25rem 0 0; color: var(--muted); }
+.old-data { font-weight: 700; border-top: 2px dashed var(--ink); padding-top: 0.4rem; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0; }
 .legend { list-style: none; padding: 0; display: flex; gap: 1.5rem; }
 .legend line { stroke: var(--ink); stroke-width: 2.5; }
 

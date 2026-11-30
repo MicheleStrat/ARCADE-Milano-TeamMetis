@@ -33,7 +33,7 @@ Dati veri e rilettura dei dati del 2025, endpoint `/ops/*` e `/kpi/*`, capienze 
 Menu delle pagine dello staff: **Affollamento**, **Ingressi e andamento**, **Stand**, nome dell'operatore e **Esci**.
 
 ### 2.1 Affollamento (`/staff/affollamento`, pagina iniziale)
-- **Fascia degli avvisi:** i padiglioni al 90% o oltre, dal più pieno. Un nuovo avviso viene annunciato anche ai lettori di schermo.
+- **Fascia degli avvisi:** i padiglioni al 90% o oltre, dal più pieno. Sta in cima a **tutte le pagine dello staff**. Ai lettori di schermo si annunciano solo gli avvisi **nuovi**, non il testo che cambia a ogni aggiornamento.
 - **Un riquadro per padiglione:** percentuale, presenze stimate sulla capienza, andamento, e dal 90% **icona e scritta di allarme** oltre al colore. La percentuale può superare 100.
 - **Capienze modificabili:** numeri interi da 1 a 100000. Un valore non valido mostra un messaggio e lascia il precedente. Scritta fissa: **"Capienze di prova, valide solo su questa schermata"**.
 - **Permanenza ipotizzata:** da 15 a 360 minuti, a passi di 15, iniziale 90. Cambiandola le stime si ricalcolano, in tutte le pagine.
@@ -98,6 +98,8 @@ La dashboard sta nell'applicazione in `frontend/`, sotto `src/app/staff/`.
 | Pagine e accesso staff | mostrano i risultati | le parti sopra e la sessione |
 
 Un domani si sostituisce la sorgente con una che legge `/ops/overview`, `/ops/presence` e `/ops/stand-visits`; le regole che il server già applica (presenze) andranno prese dal server e non ricalcolate. La funzione `analytics.presence_estimate` va prima ricontrollata: risulta contare i biglietti e non le persone dei Family.
+
+**Avvertenza per la sorgente vera:** oggi "non aggiornato" conta i passi mancati dallo stesso timer della simulazione, ed è corretto perché l'orologio è simulato. Una sorgente che legge `/ops/*` deve invece stabilirlo dall'**età reale** dell'ultima risposta valida, altrimenti una scheda rallentata o un'interrogazione bloccata non risulterebbero mai "non aggiornate".
 
 **Backend:** nessuna modifica e nessuna migrazione. `/dev/token`, `/me` e `/auth/logout` supportano già il ruolo `OPS`.
 

@@ -1,15 +1,21 @@
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { AlertBand } from './alert-band';
 import { CrowdPage } from './crowd-page';
 import { fakeSource } from './fake-source';
 import { OPS_SOURCE } from './ops-source';
 
 const ALL_CLEAR = 'Nessun padiglione al 90% o oltre';
 
+/** La schermata come la vede l'utente: la fascia degli avvisi sta nella cornice, sopra la pagina. */
+@Component({ imports: [AlertBand, CrowdPage], template: '<app-alert-band /><app-crowd-page />' })
+class Screen {}
+
 describe('pagina Affollamento', () => {
   async function render() {
     const fake = fakeSource();
     TestBed.configureTestingModule({ providers: [{ provide: OPS_SOURCE, useValue: fake.source }] });
-    const fixture = TestBed.createComponent(CrowdPage);
+    const fixture = TestBed.createComponent(Screen);
     const element = fixture.nativeElement as HTMLElement;
     const show = async (step: number, changes = {}) => {
       fake.set(step, changes);
