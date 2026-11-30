@@ -49,6 +49,20 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Health'
+  /auth/logout:
+    post:
+      tags: [Sistema]
+      operationId: logout
+      summary: Chiude tutte le sessioni dell'utente autenticato
+      description: |
+        Revoca sul server tutte le sessioni attive dell'utente (`sub`) del token. Non ha parametri ne' corpo.
+        Dopo la risposta i token gia' emessi per quell'utente ricevono 401.
+      x-roles: [ADMIN, COMMERCIAL, OPS, EXHIBITOR, SCANNER, BI_READER]
+      responses:
+        '204':
+          description: Sessioni revocate
+        '401':
+          $ref: '#/components/responses/Unauthorized'
   /me:
     get:
       tags: [Sistema]

@@ -39,6 +39,12 @@ Per un espositore: leggi un id con
 `docker exec arcade-db psql -U postgres -d arcade -At -c "SELECT exhibitor_id FROM core.exhibitor LIMIT 1"`
 e chiedi un token con `"roles":["EXHIBITOR"],"exhibitorId":<id>`; poi `GET /api/v1/portal/me`.
 
+### Logout
+
+`POST /api/v1/auth/logout` chiude tutte le sessioni dell'utente: dopo, lo stesso token riceve 401. Una sessione scade dopo 60 minuti, o dopo 15 senza richieste.
+
+Serve la migrazione `V16`, che Flyway applica all'avvio e che assegna il ruolo `arcade_session` ad `arcade_backend`. Se crei l'account in seguito, lo assegna `scripts/crea-ruolo-backend.sql`.
+
 ## Test
 
 ```bash

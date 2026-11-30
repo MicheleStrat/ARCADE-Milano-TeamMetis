@@ -52,6 +52,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(a -> a
                         .requestMatchers("/health", "/dev/token").permitAll()
                         .requestMatchers("/me").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/auth/logout").authenticated()
                         .requestMatchers("/editions").hasAnyRole("ADMIN", "COMMERCIAL", "OPS", "EXHIBITOR")
                         .requestMatchers("/portal/me").hasRole("EXHIBITOR")
                         .requestMatchers(HttpMethod.POST, "/quotes", "/quotes/*/send", "/quotes/*/confirm",
