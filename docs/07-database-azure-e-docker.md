@@ -23,7 +23,7 @@ Aggiornato: 9 novembre 2026
 docker compose up -d
 ```
 
-Al primo avvio PostgreSQL esegue `database/migrations/V1..V5` in ordine. Se una migrazione fallisce il database non parte (voluto). Il database è raggiungibile solo da questo computer (`127.0.0.1`).
+Al primo avvio PostgreSQL esegue le migrazioni di `database/migrations` **in ordine di versione** (script `database/docker-init/00-esegui-migrazioni.sh`; l'ordine alfabetico di Docker non basta da `V10` in poi). Se una migrazione fallisce il database non parte (voluto). Per controllare l'avvio: `sh database/tests/docker_init_smoke.sh`. Il database è raggiungibile solo da questo computer (`127.0.0.1`).
 
 3. Verifica:
 

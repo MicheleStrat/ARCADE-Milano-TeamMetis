@@ -30,13 +30,13 @@ class BaselineExistingSchemaStrategyTest {
 
             new BaselineExistingSchemaStrategy().migrate(flyway);
 
-            assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("6");
-            assertThat(flyway.info().applied()).hasSize(6);
+            assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("16");
+            assertThat(flyway.info().applied()).hasSize(7);
         }
     }
 
     @Test
-    void suVolumeCreatoQuandoV6NonCeraImpostaIlRiferimentoEApplicaSoloV6() {
+    void suVolumeCreatoQuandoV6NonCeraImpostaIlRiferimentoEApplicaSoloLeSuccessive() {
         try (PostgreSQLContainer pg = new PostgreSQLContainer("postgres:16-alpine")) {
             pg.start();
             config(pg).target("5").load().migrate(); // simula il database creato da Docker con V1..V5
@@ -46,25 +46,25 @@ class BaselineExistingSchemaStrategyTest {
             Flyway flyway = config(pg).load();
             new BaselineExistingSchemaStrategy().migrate(flyway);
 
-            assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("6");
-            assertThat(flyway.info().applied()).hasSize(2); // riferimento + V6, nessuna altra migrazione rieseguita
+            assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("16");
+            assertThat(flyway.info().applied()).hasSize(3); // riferimento + V6 + V16, nessuna altra migrazione rieseguita
             assertThat(jdbc.queryForObject("SELECT count(*) FROM core.edition", Integer.class)).isEqualTo(3);
         }
     }
 
     @Test
-    void suVolumeCreatoConTutteLeMigrazioniLaV6RipetibileNonDaErrori() {
+    void suVolumeCreatoConTutteLeMigrazioniRieseguireQuelleRipetibiliNonDaErrori() {
         try (PostgreSQLContainer pg = new PostgreSQLContainer("postgres:16-alpine")) {
             pg.start();
-            config(pg).load().migrate(); // simula Docker con V1..V6 gia' applicate
+            config(pg).load().migrate(); // simula Docker con tutte le migrazioni gia' applicate
             JdbcTemplate jdbc = jdbc(pg);
             jdbc.execute("DROP TABLE flyway_schema_history");
 
             Flyway flyway = config(pg).load();
-            new BaselineExistingSchemaStrategy().migrate(flyway); // riesegue V6: deve essere innocua
+            new BaselineExistingSchemaStrategy().migrate(flyway); // riesegue V6 e V16: devono essere innocue
 
-            assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("6");
-            assertThat(flyway.info().applied()).hasSize(2);
+            assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("16");
+            assertThat(flyway.info().applied()).hasSize(3);
         }
     }
 }

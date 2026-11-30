@@ -2,7 +2,7 @@
 
 File: [openapi.yaml](openapi.yaml) · Task B4 · Responsabile: Mattia Billong · Stato: **bozza, non congelata, non implementata**
 
-Il file descrive 58 operazioni su 53 percorsi e 91 schemi. È un **contratto**: nessun endpoint esiste ancora nel backend. Serve a far lavorare in parallelo backend, Angular e BAD, e va congelato dopo la revisione del team e del BAD.
+Il file descrive 59 operazioni su 54 percorsi e 91 schemi. È un **contratto**: gli endpoint già implementati sono elencati in [backend/README.md](../../backend/README.md). Serve a far lavorare in parallelo backend, Angular e BAD, e va congelato dopo la revisione del team e del BAD.
 
 Controllo eseguito: `@redocly/cli` (versione 1) segnala il file **valido**; restano avvisi di stile (descrizioni dei tag, risposte 4xx non ripetute su ogni lettura, licenza). Non è stato provato con un backend né importato in Power Platform.
 

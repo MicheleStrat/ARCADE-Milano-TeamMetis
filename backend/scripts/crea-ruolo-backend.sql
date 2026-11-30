@@ -8,3 +8,9 @@ SELECT NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'arcade_backend') AS m
 \else
   ALTER ROLE arcade_backend LOGIN NOINHERIT PASSWORD :'pwd';
 \endif
+
+-- Dalla V16 il backend gestisce le sessioni con un ruolo dedicato, che nessun altro account deve avere.
+SELECT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'arcade_session') AS sessioni \gset
+\if :sessioni
+  GRANT arcade_session TO arcade_backend;
+\endif

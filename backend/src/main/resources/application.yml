@@ -24,6 +24,7 @@ arcade:
   jwt:
     secret: ${JWT_DEV_SECRET:}
     ttl-minutes: 60
+    idle-minutes: 15
   quote:
     reservation-days: 14          # ASSUNZIONE da confermare coi product owner
   contract:

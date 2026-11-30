@@ -56,3 +56,18 @@ Registro delle decisioni che toccano sia il BID sia il BAD. Ogni voce riporta da
 | Un contratto per espositore ed edizione | non imposto (decisione D-07 non confermata) | — |
 
 **Non verificato.** L'edizione 2026 non ha giorni di apertura nel database: finché non ci sono, la conversione risponde `422 EDITION_DATES_MISSING`. Il listino reale lo carica B7. Tutto è provato solo con dati di test, non sul server Azure.
+
+---
+
+## Sessioni e logout (BID-06)
+
+**Data:** 30 novembre 2026 · **Responsabile:** Mattia Billong · **Stato:** implementata nel backend e provata con i test; **da comunicare** al BAD e a chi usa le API.
+
+- Ogni token emesso dal backend ha una sessione in `core.app_session` (migrazione `V16`). Il token non viene salvato.
+- Una richiesta è accettata solo se la sessione è attiva: non revocata, non scaduta (60 minuti) e usata da meno di 15 minuti. Se la verifica non è possibile il backend risponde 503.
+- `POST /auth/logout` chiude tutte le sessioni dell'utente.
+- La tabella è gestita solo con il ruolo `arcade_session`, assegnato ad `arcade_backend`. **Non va assegnato ad altri account.** `arcade_app` non ha permessi su questa tabella. Chi usa `arcade_backend`, o amministra il database, può invece gestire le sessioni.
+- I token emessi prima di questa modifica non funzionano più.
+- Con un fornitore di identità esterno (per esempio Entra ID) il logout va riprogettato.
+
+**Numerazione delle migrazioni.** Il BAD ha le `V6`–`V15` in `bad/database` (ramo `BAD`), eseguite sul server dopo le `V1`–`V5` del BID; la sua `V6` è diversa da quella del BID. Il BID usa quindi `V16`: **da concordare**, insieme al modo di applicare sul server la `V6` del BID e la `V16`. Provate il 30/11 solo in un database vuoto usa e getta (`V1`–`V5`, BAD `V6`–`V15`, `V6` BID), non sul server.

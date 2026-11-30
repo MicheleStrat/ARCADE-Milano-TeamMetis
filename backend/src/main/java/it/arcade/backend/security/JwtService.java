@@ -7,6 +7,7 @@ import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
@@ -29,8 +30,10 @@ public class JwtService {
     private final SecretKey key;
     private final JwtEncoder encoder;
     private final Duration defaultTtl;
+    private final SessionService sessions;
 
-    public JwtService(JwtProperties properties) {
+    public JwtService(JwtProperties properties, SessionService sessions) {
+        this.sessions = sessions;
         String secret = properties.secret() == null ? "" : properties.secret();
         byte[] bytes = secret.getBytes(StandardCharsets.UTF_8);
         if (bytes.length < 32) {
@@ -57,7 +60,9 @@ public class JwtService {
         Instant expiresAt = now.plus(ttl);
         // Con una durata negativa (token gia' scaduto, per i test) l'emissione deve restare prima della scadenza.
         Instant issuedAt = expiresAt.isAfter(now) ? now : expiresAt.minusSeconds(1);
+        UUID sessionId = UUID.randomUUID();
         JwtClaimsSet.Builder claims = JwtClaimsSet.builder()
+                .id(sessionId.toString())
                 .subject(username)
                 .issuedAt(issuedAt)
                 .expiresAt(expiresAt)
@@ -66,6 +71,9 @@ public class JwtService {
             claims.claim("exhibitor_id", exhibitorId);
         }
         JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
-        return encoder.encode(JwtEncoderParameters.from(header, claims.build())).getTokenValue();
+        String token = encoder.encode(JwtEncoderParameters.from(header, claims.build())).getTokenValue();
+        // Se la registrazione fallisce l'eccezione sale e il token non viene restituito.
+        sessions.open(sessionId, username, expiresAt);
+        return token;
     }
 }

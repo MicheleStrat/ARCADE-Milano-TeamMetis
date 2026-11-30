@@ -43,7 +43,11 @@ public class DevTokenController {
                 throw invalid("ruolo sconosciuto: " + name);
             }
         }
-        String token = jwt.issue(request.username(), roles, request.exhibitorId());
+        // Per un espositore l'utente dipende dall'id: cosi' il logout chiude tutte le sue sessioni.
+        String subject = roles.contains(Role.EXHIBITOR) && request.exhibitorId() != null
+                ? "espositore-" + request.exhibitorId()
+                : request.username();
+        String token = jwt.issue(subject, roles, request.exhibitorId());
         return new TokenResponse(token, "Bearer", properties.ttlMinutes() * 60);
     }
 

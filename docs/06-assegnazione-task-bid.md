@@ -1,10 +1,10 @@
 # Assegnazione dei task BID
 
-Aggiornato: 16 novembre 2026 · Team leader: Mattia Billong
+Aggiornato: 30 novembre 2026 · Team leader: Mattia Billong
 
 **I task di questo documento sono quelli delle issue su GitHub** (repository `MicheleStrat/ARCADE-Milano-TeamMetis`): stessi codici, stessi titoli, stesso numero di issue. Le issue sono la fonte; qui si aggiungono responsabile, note e punti aperti. Il Project di GitHub non è stato letto (non è pubblico): se ha stati propri, vanno ricontrollati lì.
 
-Lo **stato** (aperta/chiusa) è quello delle issue al 16/11. Le **note** sono mie, ricostruite dal repository e da quanto dichiarato dal team leader.
+Lo **stato** (aperta/chiusa) è quello delle issue al 16/11, tranne dove indicato; il 30/11 sono state ricontrollate solo `#34`…`#45`. Le **note** sono mie, ricostruite dal repository e da quanto dichiarato dal team leader.
 
 ## Stato in sintesi
 
@@ -16,9 +16,9 @@ Lo **stato** (aperta/chiusa) è quello delle issue al 16/11. Le **note** sono mi
 | API REST Spring Boot | BID-04 | **Aperta** (Alessandro la mette in corso) | Alessandro; nel repository c'è già il backend di B2 e B3a (Mattia) |
 | Dashboard operativa per lo staff | BID-05 | **Aperta** | Mattia |
 | Portale web per gli espositori | BID-06 | **Aperta** | Mattia |
-| KPI e regole di calcolo | SHARED-01 | Chiusa | Assegnata a tutti su GitHub |
+| KPI e regole di calcolo | SHARED-01 | `#41` chiusa; **`#42`…`#45` aperte** | Assegnata a tutti su GitHub |
 
-Le assegnazioni sono quelle delle issue su GitHub al 16/11. **Andrea non ha issue BID assegnate.** Le issue SHARED-01 non sono in questo documento.
+Le assegnazioni sono quelle delle issue su GitHub al 16/11. **Andrea non ha issue BID assegnate.**
 
 ## Date
 
@@ -91,7 +91,7 @@ Responsabile: Alessandro. **Nel repository c'è già un backend Spring Boot**, s
 
 ## BID-05 — Dashboard operativa per lo staff (`#28`, aperta)
 
-Responsabile: Mattia. Non iniziata (nessun codice Angular nel repository). Dipende dagli endpoint `/ops/*` e `/kpi/*` di BID-04, che oggi non esistono.
+Responsabile: Mattia. Non iniziata (al 30/11 il codice Angular riguarda solo il portale di BID-06). Dipende dagli endpoint `/ops/*` e `/kpi/*` di BID-04, che al 16/11 non esistevano. La schermata "Live e mappa" del BAD è per la sola direzione (riferito da Fabrizio il 28/11).
 
 | Issue | Task | Stato |
 |---|---|---|
@@ -103,27 +103,27 @@ Responsabile: Mattia. Non iniziata (nessun codice Angular nel repository). Dipen
 
 ## BID-06 — Portale web per gli espositori (`#34`, aperta)
 
-Responsabile: Mattia. Non iniziata. Dipende da `/portal/me/**` di BID-04: oggi c'è solo `/portal/me`.
+Responsabile: Mattia. **Prima versione sul ramo `task-06`** (30/11), non ancora unita a `BID`: portale in `frontend/` e logout con revoca delle sessioni nel backend. Specifica e piano in `docs/superpowers/`. Dipende ancora da `/portal/me/**` di BID-04: c'è solo `/portal/me`. Provata in locale con test automatici e nel browser con due espositori inventati, non sul server Azure.
 
 | Issue | Task | Stato | Note |
 |---|---|---|---|
-| `#35` | BID-06-01 Implementare l'accesso degli espositori. | Aperta | Il backend ha già il login con ruolo espositore (token di sviluppo; Entra ID non configurato). |
-| `#36` | BID-06-02 Visualizzare le visite ricevute dai relativi stand. | Aperta | |
-| `#37` | BID-06-03 Predisporre il riepilogo delle prestazioni e il confronto tra edizioni. | Aperta | |
-| `#38` | BID-06-04 Recuperare i dati dalle API e dal modello condiviso. | Aperta | Endpoint `/portal/me/**` del contratto: solo `/portal/me` è implementato. |
-| `#39` | BID-06-05 Separare rigorosamente i dati appartenenti a espositori diversi. | Aperta | Isolamento a livello database e `/portal/me` provato dai test di B2; i test di sicurezza completi via backend (URL e parametri) sono da fare. |
+| `#35` | BID-06-01 Implementare l'accesso degli espositori. | Aperta | Fatto l'accesso **di prova** (profilo `dev`, senza password) e il logout che revoca le sessioni. Manca il login vero (email del referente; Entra ID non configurato). |
+| `#36` | BID-06-02 Visualizzare le visite ricevute dai relativi stand. | Aperta | Schermata Visite pronta, con **dati demo**. |
+| `#37` | BID-06-03 Predisporre il riepilogo delle prestazioni e il confronto tra edizioni. | Aperta | Schermata Riepilogo pronta, con **dati demo**. C'è anche la schermata Contratto, sempre con dati demo. |
+| `#38` | BID-06-04 Recuperare i dati dalle API e dal modello condiviso. | Aperta | **Parziale**: accesso, logout e profilo usano il backend. Mancano `/portal/me/contracts`, `/visits` e `/kpi` (richiesta inviata ad Alessandro). |
+| `#39` | BID-06-05 Separare rigorosamente i dati appartenenti a espositori diversi. | Aperta | **Non completata.** Isolamento a livello database e `/portal/me` provato dai test; mancano i test sugli endpoint dei dati, che non esistono ancora. I dati demo non provano l'isolamento. |
 
-## SHARED-01 — Definizione dei KPI e delle regole di calcolo (`#40`, chiusa)
+## SHARED-01 — Definizione dei KPI e delle regole di calcolo (`#40`, aperta)
 
-Su GitHub è assegnata a tutti (Alessandro, Michele, Fabrizio, Mattia, Andrea): da indicare chi ha fatto cosa.
+Su GitHub è assegnata a tutti (Alessandro, Michele, Fabrizio, Mattia, Andrea): da indicare chi ha fatto cosa. **Gli stati qui sotto sono quelli voluti dal team leader: su GitHub, controllato il 30/11, `#40`…`#45` risultano ancora tutte chiuse (dal 16/11). Vanno riaperte `#40` e `#42`…`#45`.**
 
 | Issue | Task | Stato |
 |---|---|---|
 | `#41` | SHARED-01-01 Definire visitatori totali e picco di presenza. | Chiusa |
-| `#42` | SHARED-01-02 Concordare il significato di saturazione degli spazi e ricavo per metro quadrato | Chiusa |
-| `#43` | SHARED-01-03 Definire il costo per contatto e cosa viene conteggiato come contatto. | Chiusa |
-| `#44` | SHARED-01-04 Stabilire le regole di conteggio delle visite, dei duplicati e degli intervalli temporali. | Chiusa |
-| `#45` | SHARED-01-05 Documentare le assunzioni quando i dati non consentono un calcolo preciso. | Chiusa |
+| `#42` | SHARED-01-02 Concordare il significato di saturazione degli spazi e ricavo per metro quadrato | Aperta |
+| `#43` | SHARED-01-03 Definire il costo per contatto e cosa viene conteggiato come contatto. | Aperta |
+| `#44` | SHARED-01-04 Stabilire le regole di conteggio delle visite, dei duplicati e degli intervalli temporali. | Aperta |
+| `#45` | SHARED-01-05 Documentare le assunzioni quando i dati non consentono un calcolo preciso. | Aperta |
 
 ---
 

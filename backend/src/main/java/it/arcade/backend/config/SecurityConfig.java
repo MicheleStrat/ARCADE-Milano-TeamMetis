@@ -2,6 +2,8 @@ package it.arcade.backend.config;
 
 import it.arcade.backend.error.ProblemWriter;
 import it.arcade.backend.security.JwtService;
+import it.arcade.backend.security.SessionFilter;
+import it.arcade.backend.security.SessionService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpHeaders;
@@ -14,6 +16,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
+import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.AccessDeniedHandler;
@@ -28,7 +31,8 @@ public class SecurityConfig {
     }
 
     @Bean
-    SecurityFilterChain filterChain(HttpSecurity http, ProblemWriter problems) throws Exception {
+    SecurityFilterChain filterChain(HttpSecurity http, ProblemWriter problems, SessionService sessions)
+            throws Exception {
         AuthenticationEntryPoint unauthenticated = (request, response, ex) -> {
             response.setHeader(HttpHeaders.WWW_AUTHENTICATE, "Bearer");
             problems.write(response, HttpStatus.UNAUTHORIZED, "UNAUTHENTICATED", "Token mancante o non valido", null);
@@ -48,6 +52,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(a -> a
                         .requestMatchers("/health", "/dev/token").permitAll()
                         .requestMatchers("/me").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/auth/logout").authenticated()
                         .requestMatchers("/editions").hasAnyRole("ADMIN", "COMMERCIAL", "OPS", "EXHIBITOR")
                         .requestMatchers("/portal/me").hasRole("EXHIBITOR")
                         .requestMatchers(HttpMethod.POST, "/quotes", "/quotes/*/send", "/quotes/*/confirm",
@@ -61,7 +66,8 @@ public class SecurityConfig {
                 .oauth2ResourceServer(o -> o
                         .jwt(j -> j.jwtAuthenticationConverter(converter))
                         .authenticationEntryPoint(unauthenticated)
-                        .accessDeniedHandler(forbidden));
+                        .accessDeniedHandler(forbidden))
+                .addFilterAfter(new SessionFilter(sessions, problems), BearerTokenAuthenticationFilter.class);
         return http.build();
     }
 }

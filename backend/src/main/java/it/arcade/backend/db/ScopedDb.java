@@ -27,8 +27,17 @@ public class ScopedDb {
 
     /** Transazione in lettura e scrittura con il ruolo staff. Qualsiasi eccezione annulla tutto. */
     public <T> T write(Function<JdbcClient, T> work) {
+        return writeAs(DbRole.STAFF, work);
+    }
+
+    /** Solo per le sessioni: il ruolo dedicato e' l'unico che puo' leggere e modificare core.app_session. */
+    public <T> T writeSessions(Function<JdbcClient, T> work) {
+        return writeAs(DbRole.SESSION, work);
+    }
+
+    private <T> T writeAs(DbRole role, Function<JdbcClient, T> work) {
         return writeTx.execute(status -> {
-            jdbc.sql("SET LOCAL ROLE " + DbRole.STAFF.sqlName()).update();
+            jdbc.sql("SET LOCAL ROLE " + role.sqlName()).update();
             return work.apply(jdbc);
         });
     }

@@ -12,14 +12,18 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import it.arcade.backend.security.JwtProperties;
 import it.arcade.backend.security.JwtService;
 import it.arcade.backend.security.Role;
+import it.arcade.backend.security.SessionService;
 import it.arcade.backend.support.ApiTest;
 import java.time.Duration;
 import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 
 class MeApiTest extends ApiTest {
+
+    @Autowired SessionService sessions;
 
     @Test
     void senzaTokenRisponde401ConProblemJson() throws Exception {
@@ -49,7 +53,8 @@ class MeApiTest extends ApiTest {
 
     @Test
     void tokenFirmatoConUnaChiaveDiversaRisponde401() throws Exception {
-        JwtService altro = new JwtService(new JwtProperties("un-altro-segreto-un-altro-segreto-0123", 60));
+        // La sessione viene registrata davvero: a farlo rifiutare deve bastare la firma.
+        JwtService altro = new JwtService(new JwtProperties("un-altro-segreto-un-altro-segreto-0123", 60, 15), sessions);
         String falso = altro.issue("intruso", Set.of(Role.ADMIN), null);
 
         mvc.perform(get("/me").header(HttpHeaders.AUTHORIZATION, "Bearer " + falso))
