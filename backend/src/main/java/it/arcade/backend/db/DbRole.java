@@ -7,7 +7,8 @@ import it.arcade.backend.security.Role;
 /** Ruoli del database usati per le richieste. Il nome e' una costante: mai testo preso dal client. */
 public enum DbRole {
     STAFF("arcade_app"),
-    PORTAL("arcade_portal");
+    PORTAL("arcade_portal"),
+    SESSION("arcade_session");
 
     private final String sqlName;
 

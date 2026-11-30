@@ -1,6 +1,6 @@
 -- SOLO PER I TEST: account di login del backend e due espositori di prova.
 -- NOINHERIT: senza SET ROLE l'account non ha nessun permesso sui dati.
-CREATE ROLE arcade_backend LOGIN NOINHERIT PASSWORD 'test' IN ROLE arcade_app, arcade_portal;
+CREATE ROLE arcade_backend LOGIN NOINHERIT PASSWORD 'test' IN ROLE arcade_app, arcade_portal, arcade_session;
 
 INSERT INTO core.exhibitor_category (name) VALUES ('Categoria di prova');
 
