@@ -26,7 +26,7 @@
 
 ## Prima di iniziare (blocca solo il Task 1)
 
-Chiedere al BAD quali numeri di migrazione hanno usato (la loro schermata Live cita una `V14`). Il piano usa `V7__app_session.sql`. Se `V7` è occupato, usare il numero indicato nel nome del file, in `SessionSchemaTest` e nella documentazione del Task 2.
+**Aggiornamento del 30/11:** il BAD usa `V6`–`V15`; il piano usa `V16`. Ordine di esecuzione: Task 8, poi 1, 2 e 7 (i Task 3–6 sono già fatti). Le sessioni usano il ruolo dedicato `arcade_session`.
 
 ## Review Focus
 
@@ -42,7 +42,8 @@ Casi che la specifica implica ma non elenca tra i test. Ognuno ha il suo test ne
 
 | File | Compito |
 |---|---|
-| `database/migrations/V7__app_session.sql` | tabella delle sessioni e permessi |
+| `database/migrations/V16__app_session.sql` | tabella delle sessioni, ruolo `arcade_session` e permessi |
+| `database/docker-init/00-esegui-migrazioni.sh` | avvio di Docker in ordine di versione |
 | `backend/.../security/SessionService.java` | apre, verifica e revoca le sessioni |
 | `backend/.../security/SessionFilter.java` | rifiuta le richieste con sessione non valida |
 | `backend/.../security/LogoutController.java` | `POST /auth/logout` |
@@ -60,10 +61,27 @@ Casi che la specifica implica ma non elenca tra i test. Ognuno ha il suo test ne
 
 ---
 
+### Task 8: Avvio del database Docker in ordine di versione (da eseguire prima del Task 1)
+
+**Files:**
+- Create: `database/docker-init/00-esegui-migrazioni.sh`, `database/tests/docker_init_smoke.sh`, `.gitattributes`
+- Modify: `docker-compose.yml`, `docs/07-database-azure-e-docker.md`, `docs/02-guida-database.md` se serve
+
+**Interfaces:**
+- Produces: un volume nuovo esegue `database/migrations/V*.sql` in ordine di numero.
+
+- [ ] **Step 1: Scrivere la prova.** `database/tests/docker_init_smoke.sh` crea un container usa e getta con la stessa disposizione di `docker-compose.yml` (migrazioni in `/migrations`, `database/docker-init` in `/docker-entrypoint-initdb.d`), con in più `V99__prova.sql` che dipende dallo schema `core`, e controlla che la tabella esista.
+- [ ] **Step 2: Eseguirla e vederla fallire** (lo script di avvio non esiste). Run: `sh database/tests/docker_init_smoke.sh`. Expected: FAIL.
+- [ ] **Step 3: Scrivere lo script di avvio** (ordina con `sort -V`, si ferma al primo errore), montare `database/migrations` in `/migrations` e `database/docker-init` in `/docker-entrypoint-initdb.d`, e imporre i fine riga LF agli script `.sh` con `.gitattributes`.
+- [ ] **Step 4: Rieseguire la prova.** Expected: PASS.
+- [ ] **Step 5: Aggiornare la documentazione e fare commit** "BID-06: il database locale esegue le migrazioni in ordine di versione".
+
+---
+
 ### Task 1: Sessioni sul server
 
 **Files:**
-- Create: `database/migrations/V7__app_session.sql`
+- Create: `database/migrations/V16__app_session.sql`
 - Create: `backend/src/main/java/it/arcade/backend/security/SessionService.java`
 - Create: `backend/src/main/java/it/arcade/backend/security/SessionFilter.java`
 - Modify: `backend/src/main/java/it/arcade/backend/security/JwtService.java`
@@ -116,8 +134,8 @@ class SessionSchemaTest extends ApiTest {
     }
 
     @Test
-    void il_portale_e_l_etl_non_hanno_permessi() {
-        for (String ruolo : List.of("arcade_portal", "arcade_etl")) {
+    void gli_altri_ruoli_non_hanno_permessi() {
+        for (String ruolo : List.of("arcade_app", "arcade_portal", "arcade_etl", "arcade_bi")) {
             for (String permesso : List.of("SELECT", "INSERT", "UPDATE", "DELETE")) {
                 assertThat(puo(ruolo, permesso)).as(ruolo + " " + permesso).isFalse();
             }
@@ -125,16 +143,40 @@ class SessionSchemaTest extends ApiTest {
     }
 
     @Test
-    void il_backend_non_puo_cancellare_le_sessioni() {
-        assertThat(puo("arcade_app", "SELECT")).isTrue();
-        assertThat(puo("arcade_app", "INSERT")).isTrue();
-        assertThat(puo("arcade_app", "UPDATE")).isTrue();
-        assertThat(puo("arcade_app", "DELETE")).isFalse();
+    void il_ruolo_delle_sessioni_non_puo_cancellarle() {
+        assertThat(puo("arcade_session", "SELECT")).isTrue();
+        assertThat(puo("arcade_session", "INSERT")).isTrue();
+        assertThat(puo("arcade_session", "UPDATE")).isTrue();
+        assertThat(puo("arcade_session", "DELETE")).isFalse();
+    }
+
+    @Test
+    void un_account_che_fa_parte_di_arcade_app_non_tocca_le_sessioni() {
+        // Come arcade_powerapp del BAD.
+        owner.execute("DROP ROLE IF EXISTS prova_powerapp");
+        owner.execute("CREATE ROLE prova_powerapp NOLOGIN IN ROLE arcade_app");
+        try {
+            for (String permesso : List.of("SELECT", "INSERT", "UPDATE", "DELETE")) {
+                assertThat(puo("prova_powerapp", permesso)).as(permesso).isFalse();
+            }
+        } finally {
+            owner.execute("DROP ROLE prova_powerapp");
+        }
+    }
+
+    @Test
+    void il_ruolo_delle_sessioni_e_solo_del_backend() {
+        List<String> membri = owner.queryForList("""
+                SELECT m.rolname FROM pg_auth_members a
+                  JOIN pg_roles r ON r.oid = a.roleid
+                  JOIN pg_roles m ON m.oid = a.member
+                 WHERE r.rolname = 'arcade_session' AND NOT m.rolsuper AND NOT m.rolcreaterole""", String.class);
+        assertThat(membri).containsExactly("arcade_backend");
     }
 
     @Test
     void la_migrazione_si_puo_rieseguire() throws Exception {
-        String sql = Files.readString(Path.of("../database/migrations/V7__app_session.sql"));
+        String sql = Files.readString(Path.of("../database/migrations/V16__app_session.sql"));
         owner.execute(sql);
         owner.execute(sql);
     }
@@ -275,7 +317,7 @@ Expected: errore di compilazione, `SessionService` non esiste.
 
 - [ ] **Step 5: Scrivere la migrazione**
 
-`database/migrations/V7__app_session.sql`:
+`database/migrations/V16__app_session.sql`:
 
 ```sql
 -- Sessioni dei token emessi dal backend: permettono la revoca (logout). Il token NON viene salvato.
@@ -292,9 +334,22 @@ CREATE TABLE IF NOT EXISTS core.app_session (
 CREATE INDEX IF NOT EXISTS ix_app_session_subject_active
     ON core.app_session (subject) WHERE revoked_at IS NULL;
 
--- I permessi predefiniti dello schema core darebbero accesso anche a ETL: vanno tolti.
-REVOKE ALL ON core.app_session FROM PUBLIC, arcade_portal, arcade_etl, arcade_app;
-GRANT SELECT, INSERT, UPDATE ON core.app_session TO arcade_app;
+-- Ruolo dedicato: SOLO il backend gestisce le sessioni. Non si usa arcade_app perche' ne fanno parte
+-- anche altri account (per il BAD, arcade_powerapp), che potrebbero riattivare una sessione revocata.
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'arcade_session') THEN
+    CREATE ROLE arcade_session NOLOGIN;
+  END IF;
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'arcade_backend') THEN
+    GRANT arcade_session TO arcade_backend;
+  END IF;
+END $$;
+
+-- I permessi predefiniti dello schema core darebbero accesso ad arcade_app e ETL: vanno tolti.
+REVOKE ALL ON core.app_session FROM PUBLIC, arcade_app, arcade_portal, arcade_etl, arcade_bi;
+GRANT USAGE ON SCHEMA core TO arcade_session;
+GRANT SELECT, INSERT, UPDATE ON core.app_session TO arcade_session;
 ```
 
 - [ ] **Step 6: Scrivere `SessionService`**
@@ -322,7 +377,7 @@ public class SessionService {
     }
 
     public void open(UUID id, String subject, Instant expiresAt) {
-        db.write(jdbc -> jdbc.sql("""
+        db.writeSessions(jdbc -> jdbc.sql("""
                         INSERT INTO core.app_session (session_id, subject, expires_at)
                         VALUES (:id, :subject, :expires)
                         """)
@@ -341,7 +396,7 @@ public class SessionService {
         if (id == null || jwt.getSubject() == null) {
             return false;
         }
-        return db.write(jdbc -> jdbc.sql("""
+        return db.writeSessions(jdbc -> jdbc.sql("""
                         UPDATE core.app_session SET last_seen_at = now()
                          WHERE session_id = :id AND subject = :subject
                            AND revoked_at IS NULL AND expires_at > now()
@@ -354,7 +409,7 @@ public class SessionService {
     }
 
     public void revokeAll(String subject) {
-        db.write(jdbc -> jdbc.sql(
+        db.writeSessions(jdbc -> jdbc.sql(
                         "UPDATE core.app_session SET revoked_at = now() WHERE subject = :subject AND revoked_at IS NULL")
                 .param("subject", subject)
                 .update());
@@ -371,6 +426,38 @@ public class SessionService {
         }
     }
 }
+```
+
+In `DbRole.java` aggiungere il valore `SESSION("arcade_session")` dopo `PORTAL`.
+
+In `ScopedDb.java` sostituire il metodo `write` con:
+
+```java
+    /** Transazione in lettura e scrittura con il ruolo staff. Qualsiasi eccezione annulla tutto. */
+    public <T> T write(Function<JdbcClient, T> work) {
+        return writeAs(DbRole.STAFF, work);
+    }
+
+    /** Solo per le sessioni: il ruolo dedicato e' l'unico che puo' leggere e modificare core.app_session. */
+    public <T> T writeSessions(Function<JdbcClient, T> work) {
+        return writeAs(DbRole.SESSION, work);
+    }
+
+    private <T> T writeAs(DbRole role, Function<JdbcClient, T> work) {
+        return writeTx.execute(status -> {
+            jdbc.sql("SET LOCAL ROLE " + role.sqlName()).update();
+            return work.apply(jdbc);
+        });
+    }
+```
+
+In `V900__test_backend_role_and_data.sql` il ruolo di prova diventa `IN ROLE arcade_app, arcade_portal, arcade_session`. In `backend/scripts/crea-ruolo-backend.sql`, dopo `\endif`, aggiungere (lo script deve funzionare anche prima di `V16`):
+
+```sql
+SELECT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'arcade_session') AS sessioni \gset
+\if :sessioni
+  GRANT arcade_session TO arcade_backend;
+\endif
 ```
 
 - [ ] **Step 7: Scrivere `SessionFilter`**
@@ -490,7 +577,7 @@ Expected: BUILD SUCCESS, con i test del Step 1 più quelli nuovi.
 - [ ] **Step 10: Commit**
 
 ```bash
-git add database/migrations/V7__app_session.sql backend/src
+git add database/migrations/V16__app_session.sql backend/src
 git commit -m "BID-06: sessioni sul server, i token revocati, scaduti o inattivi sono rifiutati"
 ```
 
@@ -708,14 +795,14 @@ In `docs/08-decisioni-condivise.md` aggiungere in fondo:
 
 **Data:** 28 novembre 2026 · **Responsabile:** Mattia Billong · **Stato:** implementata nel backend; **da comunicare** al BAD e a chi usa le API.
 
-- Ogni token emesso dal backend ha una sessione in `core.app_session` (migrazione `V7`). Il token non viene salvato.
+- Ogni token emesso dal backend ha una sessione in `core.app_session` (migrazione `V16`), gestita solo con il ruolo `arcade_session`, che ha soltanto `arcade_backend`. Il token non viene salvato.
 - Una richiesta è accettata solo se la sessione è attiva: non revocata, non scaduta (60 minuti) e usata da meno di 15 minuti. Se la verifica non è possibile il backend risponde 503.
 - `POST /auth/logout` chiude tutte le sessioni dell'utente.
 - I token emessi prima di questa modifica non funzionano più.
 - Con un fornitore di identità esterno (per esempio Entra ID) il logout va riprogettato.
 ```
 
-In `backend/README.md` aggiungere sotto "Provarlo": `POST /api/v1/auth/logout` chiude le sessioni; dopo, lo stesso token riceve 401. Il database ha bisogno della migrazione `V7`, che Flyway applica all'avvio.
+In `backend/README.md` aggiungere sotto "Provarlo": `POST /api/v1/auth/logout` chiude le sessioni; dopo, lo stesso token riceve 401. Il database ha bisogno della migrazione `V16`, che Flyway applica all'avvio.
 
 - [ ] **Step 6: Commit**
 
@@ -2487,7 +2574,7 @@ git commit -m "BID-06: pagine Riepilogo, Visite e Contratto con dati demo"
 - [ ] **Step 1: Avviare tutto**
 
 Database: `docker compose up -d`. Se manca l'account del backend, seguire `backend/README.md`. Backend in `backend/`: `./mvnw spring-boot:run -Dspring-boot.run.profiles=dev`. Frontend in `frontend/`: `npx ng serve`.
-Expected: Flyway applica `V7`; il portale risponde su `http://localhost:4200`.
+Expected: Flyway applica `V16`; il portale risponde su `http://localhost:4200`.
 
 - [ ] **Step 2: Leggere due ID espositore**
 

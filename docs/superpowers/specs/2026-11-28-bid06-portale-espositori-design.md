@@ -1,6 +1,6 @@
 # BID-06 — Portale espositori: prima versione (specifica)
 
-Data: 28 novembre 2026 · Responsabile: Mattia · Stato: **approvata il 28/11** · Ramo: `task-06`
+Data: 28 novembre 2026 · Responsabile: Mattia · Stato: **approvata il 28/11**, corretta e riapprovata il 30/11 (sessioni, migrazione, Docker) · Ramo: `task-06`
 
 ## 1. Obiettivo
 
@@ -91,8 +91,8 @@ Applicazione nuova in `frontend/`, Angular (versione stabile da verificare nel p
 Oggi il backend accetta qualunque token firmato e non scaduto (durata 60 minuti): cancellarlo nel browser non lo rende inutilizzabile. Il logout deve revocarlo **sul server**.
 
 ### 5.2 Sessioni sul server
-- Una nuova migrazione crea la tabella delle sessioni: identificativo della sessione, utente (`sub`), creazione, ultima attività, scadenza, data di revoca. **Il token non viene salvato.**
-- La tabella è usata dal backend con il ruolo `arcade_app`. Il ruolo `arcade_portal` non ha alcun permesso su di essa.
+- La migrazione `V16` crea la tabella delle sessioni: identificativo della sessione, utente (`sub`), creazione, ultima attività, scadenza, data di revoca. **Il token non viene salvato.**
+- La tabella è usata dal backend con un ruolo dedicato, **`arcade_session`**, assegnato solo all'account del backend (`arcade_backend`). `arcade_app`, `arcade_portal`, `arcade_etl` e `arcade_bi` non hanno permessi su di essa: secondo le migrazioni del BAD, `arcade_powerapp` fa parte di `arcade_app` e altrimenti potrebbe riattivare una sessione revocata. Il ruolo non protegge da un amministratore del database o da chi usa `arcade_backend`.
 - Ogni token emesso da `JwtService` ha un identificativo (`jti`) e registra la sessione. Se la registrazione fallisce, il token non viene restituito.
 - Un controllo su **tutte le richieste con token**, di qualunque ruolo, richiede che la sessione esista, non sia revocata, non sia scaduta e abbia avuto attività da meno di 15 minuti. Controllo e aggiornamento dell'ultima attività avvengono in **un'unica operazione**, così una richiesta non può riattivare una sessione appena revocata.
 - Token senza `jti` o senza sessione: **401**. Se il database non permette di verificare: **503**, senza dati (mai accettare nel dubbio).
@@ -141,9 +141,11 @@ Oggi il backend accetta qualunque token firmato e non scaduto (durata 60 minuti)
 6. Logout senza token: 401. Secondo logout con lo stesso token: 401.
 7. Se la verifica della sessione fallisce per un errore del database: 503 e nessun dato.
 8. Due accessi di prova allo stesso espositore con nomi diversi hanno lo stesso `sub`.
-9. Il ruolo `arcade_portal` non può leggere né modificare la tabella delle sessioni.
+9. Né `arcade_portal` né `arcade_app`, compreso un account che ne fa parte, possono leggere o modificare la tabella delle sessioni.
 10. Nella tabella non c'è il token.
 11. Tutti i test esistenti continuano a passare.
+
+**Database locale** — Creando il database da zero, Docker esegue le migrazioni in **ordine di versione**: in ordine alfabetico `V16` verrebbe prima di `V1` (verificato il 30/11). I file non si rinominano.
 
 **Angular**
 1. Dopo l'accesso, archivi del browser e cookie non contengono il token.
@@ -163,7 +165,8 @@ Oggi il backend accetta qualunque token firmato e non scaduto (durata 60 minuti)
 
 | Punto | Con chi | Blocca |
 |---|---|---|
-| **Numero della nuova migrazione.** Nei rami su GitHub le migrazioni arrivano a `V6` (`V900` e `V901` sono di test), ma la schermata Live del BAD cita una `V14` non trovata nei file SQL del ramo `BAD`. | Fabrizio, Lorenzo | la migrazione delle sessioni |
+| **Numerazione comune.** Il BAD ha `V6`–`V15` in `bad/database` (ramo `BAD`), eseguite sul server dopo le `V1`–`V5` del BID. La sua `V6` è diversa da quella del BID, che sul server non risulta eseguita. Il BID usa `V16`: va confermato. | Fabrizio | l'uso del backend sul database del server |
+| **Account del BAD.** In chiamata è emerso `arcade_backend`, i file indicano `arcade_powerapp`. Chi usa `arcade_backend` può gestire le sessioni. | Fabrizio | niente in locale |
 | Avvisare Alessandro dei file che si toccano: `SecurityConfig`, `JwtService`, `/dev/token`, `openapi.yaml`. I suoi nuovi endpoint vanno autorizzati in `SecurityConfig`. | Alessandro | l'unione dei rami |
 | Cambiamento per chi usa il backend: servirà la nuova tabella e i token emessi prima smetteranno di funzionare. Aggiornare `openapi.yaml` (`POST /auth/logout`) e `docs/08-decisioni-condivise.md`. | team BID e BAD | niente |
 | Costo per visita: sul valore del contratto o sul pagato? | product owner | una versione successiva |
