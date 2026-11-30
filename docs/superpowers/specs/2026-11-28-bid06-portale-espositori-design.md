@@ -114,7 +114,7 @@ Oggi il backend accetta qualunque token firmato e non scaduto (durata 60 minuti)
 - **401 su qualunque richiesta:** si cancellano token e dati e si torna all'accesso con "Sessione terminata".
 - **Risposte in ritardo:** al logout le richieste in corso si annullano, e una risposta di una sessione precedente non può aggiornare lo schermo.
 - **Tasto Indietro:** le pagine protette richiedono una sessione e non conservano dati dopo l'uscita. Anche il ripristino dalla cache del browser non deve mostrarli.
-- **Inattività:** dopo 15 minuti senza mouse, tastiera o tocco il portale esegue il logout. Con i dati demo le pagine quasi non chiamano il backend; per non far scadere un utente che sta leggendo, il portale invia `GET /me` al massimo una volta al minuto, **solo se** c'è stata attività dall'ultima chiamata.
+- **Inattività:** dopo 15 minuti senza mouse, tastiera o tocco il portale esegue il logout. Conta l'attività in **una qualunque scheda dello stesso espositore** nello stesso browser (le schede si avvisano, senza trasmettere il token). Tra dispositivi o browser diversi no: quello fermo chiude anche le sessioni degli altri. Con i dati demo le pagine quasi non chiamano il backend; per non far scadere un utente che sta leggendo, il portale invia `GET /me` al massimo una volta al minuto, **solo se** c'è stata attività dall'ultima chiamata.
 
 ### 5.5 Limiti dichiarati
 - `/dev/token` rilascia token per qualunque espositore **senza password**. Il logout non rende sicuro questo accesso: esiste solo con il profilo `dev` e il backend non va messo online con quel profilo.
