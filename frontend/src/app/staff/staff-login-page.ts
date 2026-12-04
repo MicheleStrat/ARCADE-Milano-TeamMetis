@@ -4,6 +4,7 @@ import { homePath } from '../auth/areas';
 import { AuthService } from '../auth/auth.service';
 import { NOTICE_MESSAGES } from '../auth/messages';
 import { SessionStore } from '../auth/session.store';
+import { focusField } from '../shared/focus';
 
 export function parseOperatorName(text: string): string | null {
   const value = text.trim();
@@ -18,16 +19,21 @@ export function parseOperatorName(text: string): string | null {
       <form class="panel login" (submit)="submit($event, field.value)">
         <h1>Dashboard staff</h1>
         <p class="warning"><strong>Accesso di prova.</strong> Non chiede una password: serve solo per lo sviluppo.</p>
-        @if (session.notice(); as notice) {
-          <p role="status">{{ messages[notice] }}</p>
-        }
+        <div role="status">
+          @if (session.notice(); as notice) { <p class="notice">{{ messages[notice] }}</p> }
+        </div>
         <label for="operator">Nome dell’operatore</label>
-        <input #field id="operator" autocomplete="off" />
-        <p class="hint">Ogni persona usa un nome diverso.</p>
+        <input #field id="operator" autocomplete="off" autocapitalize="none" spellcheck="false"
+          enterkeyhint="go" autofocus [attr.aria-invalid]="invalid()"
+          [attr.aria-describedby]="invalid() ? 'operator-error operator-hint' : 'operator-hint'"
+          (input)="invalid.set(false)" />
+        <p class="hint" id="operator-hint">Ogni persona usa un nome diverso.</p>
         @if (invalid()) {
-          <p role="alert">Usa da 3 a 30 caratteri: lettere minuscole, numeri, punto o trattino.</p>
+          <p class="error" id="operator-error" role="alert"><span aria-hidden="true">⚠</span> Usa da 3 a 30 caratteri: lettere minuscole, numeri, punto o trattino.</p>
         }
-        <button class="primary" type="submit" [disabled]="busy()">Entra</button>
+        <button class="primary" type="submit" [attr.aria-busy]="busy()" [disabled]="busy()">
+          {{ busy() ? 'Accesso in corso…' : 'Entra' }}
+        </button>
         <a routerLink="/accesso">Accesso espositori</a>
       </form>
     </main>
@@ -45,7 +51,9 @@ export class StaffLoginPage {
     event.preventDefault();
     const name = parseOperatorName(text);
     this.invalid.set(name === null);
-    if (name === null || this.busy()) return;
+    if (name === null) return focusField(event);
+    if (this.busy()) return;
+    this.session.notice.set(null);
     this.busy.set(true);
     const entered = await this.auth.loginStaff(name);
     this.busy.set(false);

@@ -11,9 +11,9 @@ export class DemoBadge {}
   template: `
     <section class="panel state" aria-live="polite">
       @switch (kind()) {
-        @case ('loading') { <p>Caricamento…</p> }
+        @case ('loading') { <p class="loading">Caricamento…</p> }
         @case ('error') {
-          <p role="alert">Non è stato possibile caricare i dati.</p>
+          <p class="error"><span aria-hidden="true">⚠</span> Non è stato possibile caricare i dati.</p>
           <button type="button" (click)="retry.emit()">Riprova</button>
         }
         @case ('empty') { <p>Nessun dato disponibile.</p> }

@@ -22,7 +22,7 @@ import { alertsOf, pavilionViews } from './views';
         @if (status() === 'current') {
           <p class="all-clear">Nessun padiglione al 90% o oltre (stima delle {{ time() }})</p>
         } @else {
-          <p class="panel">La situazione attuale non è nota.</p>
+          <p class="all-clear unknown">La situazione attuale non è nota.</p>
         }
       }
     </section>

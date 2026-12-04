@@ -13,7 +13,10 @@ import { SessionStore } from './auth/session.store';
     @if (session.status() === 'logout-pending') {
       <app-logout-pending />
     }
-    <router-outlet />
+    <!-- Sotto la finestra di uscita non si può né cliccare né arrivare con la tastiera. -->
+    <div [attr.inert]="session.status() === 'logout-pending' ? '' : null">
+      <router-outlet />
+    </div>
   `,
 })
 export class App {

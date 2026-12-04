@@ -18,7 +18,8 @@ const TRENDS = { up: '↑ in aumento', down: '↓ in calo', stable: '→ stabile
         <section class="panel pavilion" [class.over]="view.over">
           <h2>{{ view.name }}</h2>
           <p class="huge">{{ view.percent === null ? dash : view.percent + '%' }}</p>
-          @if (view.over) { <p class="alarm-tag"><span aria-hidden="true">⚠</span> ALLARME: 90% o oltre</p> }
+          <!-- La riga c'è sempre: quando scatta l'allarme il resto del riquadro non si sposta. -->
+          <p class="alarm-tag">@if (view.over) { <span aria-hidden="true">⚠</span> ALLARME: 90% o oltre }</p>
           @if (view.presence === null) {
             <p class="hint">Dato non disponibile: nessuna stima ricevuta.</p>
           } @else {
@@ -36,7 +37,9 @@ const TRENDS = { up: '↑ in aumento', down: '↓ in calo', stable: '→ stabile
       <div class="settings">
         @for (view of views(); track view.code) {
           <label [for]="'capacity-' + view.code">Capienza {{ view.name }}
-            <input [id]="'capacity-' + view.code" inputmode="numeric" [value]="view.capacity"
+            <input [id]="'capacity-' + view.code" inputmode="numeric" autocomplete="off" [value]="view.capacity"
+              [attr.aria-invalid]="invalid() === view.code"
+              [attr.aria-describedby]="invalid() === view.code ? 'capacity-error' : null"
               (change)="setCapacity(view.code, $event)" />
           </label>
         }
@@ -48,7 +51,13 @@ const TRENDS = { up: '↑ in aumento', down: '↓ in calo', stable: '→ stabile
           </select>
         </label>
       </div>
-      @if (invalid()) { <p role="alert">La capienza deve essere un numero intero da 1 a {{ maxCapacity }}.</p> }
+      @for (view of views(); track view.code) {
+        @if (invalid() === view.code) {
+          <p class="error" id="capacity-error" role="alert"><span aria-hidden="true">⚠</span>
+            {{ view.name }}: la capienza deve essere un numero intero da 1 a {{ maxCapacity }}.
+            Resta {{ decimal(view.capacity) }}.</p>
+        }
+      }
     </section>
   `,
 })
@@ -59,7 +68,7 @@ export class CrowdPage {
   readonly decimal = decimal;
   readonly dwellOptions = DWELL_OPTIONS;
   readonly maxCapacity = MAX_CAPACITY;
-  readonly invalid = signal(false);
+  readonly invalid = signal<PavilionCode | null>(null);
 
   readonly status = computed(() => dataStatus({ step: this.source.snapshot().step, ...this.source.feed() }));
   readonly time = computed(() => (this.source.snapshot().step ? stepTime(this.source.snapshot().step) : DASH));
@@ -73,7 +82,7 @@ export class CrowdPage {
   setCapacity(code: PavilionCode, event: Event): void {
     const input = event.target as HTMLInputElement;
     const accepted = this.settings.setCapacity(code, input.value);
-    this.invalid.set(!accepted);
+    this.invalid.set(accepted ? null : code);
     input.value = String(this.settings.capacities()[code]);
   }
 
