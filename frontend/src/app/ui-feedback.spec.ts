@@ -207,8 +207,8 @@ describe('risposta dell’interfaccia', () => {
       session.clear('logged-out');
       await tick();
       session.start('t', exhibitorUser(7));
-      for (const path of ['/riepilogo', '/visite', '/contratto']) await visit(path);
-      expect(new Set(titles).size).toBe(8);
+      for (const path of ['/home', '/riepilogo', '/visite', '/contratto']) await visit(path);
+      expect(new Set(titles).size).toBe(9);
       for (const title of titles) expect(title).toContain('ARCADE Milano');
       expect(titles[2]).toContain('Affollamento');
     });

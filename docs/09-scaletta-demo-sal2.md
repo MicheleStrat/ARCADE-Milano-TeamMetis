@@ -104,9 +104,9 @@ La giornata simulata parte all'accesso e avanza di 15 minuti ogni 3 secondi.
 
 Aprire `http://localhost:4200/accesso`, ID `136`.
 
-Mostrare **Riepilogo**, **Visite**, **Contratto**, poi **Esci**.
+Dopo l'accesso si arriva sulla **Home** (pagamenti da fare, stand, ultima edizione). Mostrare poi **Riepilogo**, **Visite**, **Contratto** ed **Esci**.
 
-**Da dire:** accesso, logout e profilo vengono dal backend; i numeri delle tre pagine sono **inventati** e non sono quelli di questo espositore. Il contratto venduto al punto 4 non compare nel portale. L'isolamento dei dati sugli endpoint non è completato perché gli endpoint dei dati mancano.
+**Da dire:** accesso, logout e profilo vengono dal backend; i numeri delle quattro pagine sono **inventati** e non sono quelli di questo espositore. Il contratto venduto al punto 4 non compare nel portale. L'isolamento dei dati sugli endpoint non è completato perché gli endpoint dei dati mancano.
 
 ## Se qualcosa va storto
 

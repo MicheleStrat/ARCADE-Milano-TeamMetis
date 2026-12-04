@@ -59,7 +59,7 @@ describe('area staff', () => {
   it('le due aree non si aprono a vicenda', async () => {
     session.start('t', exhibitorUser(7));
     await router.navigateByUrl('/staff/affollamento');
-    expect(router.url).toBe('/riepilogo');
+    expect(router.url).toBe('/home');
     session.clear('logged-out');
     session.start('t', staffUser('mario'));
     await router.navigateByUrl('/contratto');

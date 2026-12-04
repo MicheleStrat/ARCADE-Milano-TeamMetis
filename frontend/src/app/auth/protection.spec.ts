@@ -5,7 +5,7 @@ import { Router, provideRouter } from '@angular/router';
 import { routes } from '../app.routes';
 import { authInterceptor } from './auth.interceptor';
 import { IDLE_LIMIT_MS, InactivityWatcher } from './inactivity';
-import { parseExhibitorId } from './login-page';
+import { LoginPage, parseExhibitorId } from './login-page';
 import { reloadOnRestore } from './restore';
 import { SessionStore, exhibitorUser } from './session.store';
 import { CHANNEL_FACTORY } from './tab-sync';
@@ -29,7 +29,7 @@ describe('protezione delle pagine', () => {
 
   it('senza sessione le pagine portano all’accesso', async () => {
     const router = TestBed.inject(Router);
-    for (const path of ['/riepilogo', '/visite', '/contratto', '/non-esiste']) {
+    for (const path of ['/home', '/riepilogo', '/visite', '/contratto', '/non-esiste']) {
       await router.navigateByUrl(path);
       expect(router.url).toBe('/accesso');
     }
@@ -43,6 +43,23 @@ describe('protezione delle pagine', () => {
     session.clear('logged-out');
     await router.navigateByUrl('/contratto');
     expect(router.url).toBe('/accesso');
+  });
+
+  it('dopo l’accesso si arriva sulla Home', async () => {
+    const router = TestBed.inject(Router);
+    const fixture = TestBed.createComponent(LoginPage);
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+    const tick = () => new Promise((resolve) => setTimeout(resolve));
+    element.querySelector('input')!.value = '7';
+    element.querySelector('form')!.dispatchEvent(new Event('submit'));
+    server.expectOne('/api/v1/dev/token').flush({ accessToken: 'tk', expiresInSeconds: 3600 });
+    await tick();
+    server.expectOne('/api/v1/portal/me')
+      .flush({ exhibitorId: 7, exhibitorCode: 'E', legalName: 'N', categoryName: 'C' });
+    await tick();
+    await tick();
+    expect(router.url).toBe('/home');
   });
 
   it('una pagina ripristinata dalla cache del browser viene ricaricata', () => {

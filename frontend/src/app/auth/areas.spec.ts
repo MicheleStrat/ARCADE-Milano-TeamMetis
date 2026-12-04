@@ -69,7 +69,7 @@ describe('sessione comune', () => {
 
   it('i percorsi seguono l’area', () => {
     expect([loginPath('staff'), homePath('staff')]).toEqual(['/staff/accesso', '/staff/affollamento']);
-    expect([loginPath('exhibitor'), homePath('exhibitor')]).toEqual(['/accesso', '/riepilogo']);
+    expect([loginPath('exhibitor'), homePath('exhibitor')]).toEqual(['/accesso', '/home']);
   });
 
   describe('scadenza', () => {

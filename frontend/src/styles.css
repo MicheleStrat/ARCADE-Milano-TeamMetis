@@ -104,6 +104,11 @@ dl { display: grid; grid-template-columns: 10rem 1fr; gap: 0.35rem 1.5rem; }
 dt { color: var(--muted); }
 dd { margin: 0; font-weight: 600; }
 dd.overdue { color: var(--danger); font-weight: 800; }
+.todo { list-style: none; padding: 0; margin: 0 0 0.75rem; }
+.todo li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1.5rem; padding: 0.6rem 0; border-bottom: 1px solid var(--line); }
+.todo li:first-child { padding-top: 0; }
+.todo .when { font-weight: 600; font-variant-numeric: tabular-nums; }
+.todo .overdue .when { color: var(--danger); font-weight: 800; }
 .picker { display: inline-flex; align-items: center; gap: 0.6rem; margin-bottom: 1rem; }
 
 .bars { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.5rem; }
