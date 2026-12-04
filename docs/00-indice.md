@@ -17,6 +17,7 @@ Questo progetto è formativo: Factory Studios (cliente fittizio) organizza ARCAD
 | [data-model.md](data-model.md) | Progettazione tecnica completa del modello dati (tabelle, KPI, sicurezza, domande al cliente) | Documento di riferimento |
 | [05-ingestione-dati-2024-2025.md](05-ingestione-dati-2024-2025.md) | Pipeline e controlli prima del caricamento di biglietteria, tornelli e visite | Per importare i dati reali |
 | [09-scaletta-demo-sal2.md](09-scaletta-demo-sal2.md) | **Scaletta della demo** del 4/12: comandi, query, cosa è vero e cosa è demo | Prima di presentare |
+| [10-domande-product-owner.md](10-domande-product-owner.md) | **Domande per i product owner** sul sito pubblico per acquistare uno stand (demo dell'11/12) | Prima di progettarlo |
 | [../divisione-bid-bad-integrazione.md](../divisione-bid-bad-integrazione.md) | Chi fa cosa (BID/BAD) e come si collegano Power Apps, Java, Angular e database | Per il coordinamento tra i due team |
 
 ## Stato in una riga
