@@ -164,6 +164,32 @@ describe('risposta dell’interfaccia', () => {
   });
 
   describe('orientamento', () => {
+    // Con "indietro" il browser rimette sulla scheda il titolo della voce di cronologia, ma
+    // document.title resta quello di prima: riscrivere lo stesso valore non aggiorna la scheda.
+    it('il titolo viene riscritto davvero anche quando il documento lo ha già', async () => {
+      const router = TestBed.inject(Router);
+      await create(App);
+      await router.navigateByUrl('/accesso');
+      const title = document.title;
+      const native = Object.getOwnPropertyDescriptor(Document.prototype, 'title')!;
+      const written: string[] = [];
+      Object.defineProperty(document, 'title', {
+        configurable: true,
+        get: () => native.get!.call(document),
+        set: (value: string) => {
+          written.push(value);
+          native.set!.call(document, value);
+        },
+      });
+      try {
+        await router.navigateByUrl('/accesso?di-nuovo');
+      } finally {
+        delete (document as { title?: string }).title;
+      }
+      expect(written.at(-1)).toBe(title);
+      expect(written.some((value) => value !== title)).toBe(true);
+    });
+
     it('ogni pagina ha un titolo proprio', async () => {
       const session = TestBed.inject(SessionStore);
       const router = TestBed.inject(Router);
