@@ -123,7 +123,7 @@ Responsabile: Mattia. **Prima versione unita a `BID`** il 30/11 (PR #100): porta
 |---|---|---|---|
 | `#35` | BID-06-01 Implementare l'accesso degli espositori. | Aperta | Fatto l'accesso **di prova** (profilo `dev`, senza password) e il logout che revoca le sessioni. Manca il login vero (email del referente; Entra ID non configurato). |
 | `#36` | BID-06-02 Visualizzare le visite ricevute dai relativi stand. | Aperta | Schermata Visite pronta, con **dati demo**. |
-| `#37` | BID-06-03 Predisporre il riepilogo delle prestazioni e il confronto tra edizioni. | Aperta | Schermata Riepilogo pronta, con **dati demo**. C'è anche la schermata Contratto, sempre con dati demo. |
+| `#37` | BID-06-03 Predisporre il riepilogo delle prestazioni e il confronto tra edizioni. | Aperta | Schermata Riepilogo pronta, con **dati demo**. Ci sono anche la schermata Contratto e, dal 4/12 (ramo `homepage-espositori`), la Home con pagamenti da fare, stand e ultima edizione: sempre con dati demo. |
 | `#38` | BID-06-04 Recuperare i dati dalle API e dal modello condiviso. | Aperta | **Parziale**: accesso, logout e profilo usano il backend. Mancano `/portal/me/contracts`, `/visits` e `/kpi` (richiesta inviata ad Alessandro). |
 | `#39` | BID-06-05 Separare rigorosamente i dati appartenenti a espositori diversi. | Aperta | **Non completata.** Isolamento a livello database e `/portal/me` provato dai test; mancano i test sugli endpoint dei dati, che non esistono ancora. I dati demo non provano l'isolamento. |
 

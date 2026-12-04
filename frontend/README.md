@@ -5,7 +5,7 @@ Applicazione Angular 21. Specifica: `docs/superpowers/specs/2026-11-28-bid06-por
 ## Cosa fa oggi
 
 - **Dal backend vero:** accesso di prova, logout e profilo.
-- **Dati demo (inventati):** Riepilogo, Visite e Contratto. L'etichetta "dati demo" lo segnala.
+- **Dati demo (inventati):** Home (pagina iniziale: pagamenti da fare, stand, ultima edizione), Riepilogo, Visite e Contratto. L'etichetta "dati demo" lo segnala.
 - La separazione dei dati tra espositori (`#39`) **non è completata**: richiede gli endpoint `/portal/me/**` e i loro test.
 
 ## Avvio

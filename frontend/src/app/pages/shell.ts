@@ -11,6 +11,7 @@ import { SessionStore } from '../auth/session.store';
       <header class="chrome topbar">
         <strong>{{ session.profile()?.legalName }}</strong>
         <nav class="pills" aria-label="Sezioni">
+          <a routerLink="/home" routerLinkActive="active" ariaCurrentWhenActive="page">Home</a>
           <a routerLink="/riepilogo" routerLinkActive="active" ariaCurrentWhenActive="page">Riepilogo</a>
           <a routerLink="/visite" routerLinkActive="active" ariaCurrentWhenActive="page">Visite</a>
           <a routerLink="/contratto" routerLinkActive="active" ariaCurrentWhenActive="page">Contratto</a>

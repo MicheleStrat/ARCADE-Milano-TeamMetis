@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { areaGuard, guestGuard } from './auth/guards';
 import { LoginPage } from './auth/login-page';
 import { ContractPage } from './pages/contract-page';
+import { HomePage } from './pages/home-page';
 import { Shell } from './pages/shell';
 import { SummaryPage } from './pages/summary-page';
 import { VisitsPage } from './pages/visits-page';
@@ -34,10 +35,11 @@ export const routes: Routes = [
     canActivate: [areaGuard('exhibitor')],
     canActivateChild: [areaGuard('exhibitor')],
     children: [
+      { path: 'home', component: HomePage, title: title('Home') },
       { path: 'riepilogo', component: SummaryPage, title: title('Riepilogo') },
       { path: 'visite', component: VisitsPage, title: title('Visite') },
       { path: 'contratto', component: ContractPage, title: title('Contratto') },
-      { path: '', pathMatch: 'full', redirectTo: 'riepilogo' },
+      { path: '', pathMatch: 'full', redirectTo: 'home' },
     ],
   },
   { path: '**', redirectTo: '' },

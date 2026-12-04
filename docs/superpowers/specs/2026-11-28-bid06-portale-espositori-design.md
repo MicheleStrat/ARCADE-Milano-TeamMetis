@@ -27,14 +27,22 @@ Il costo per visita resta fuori perché il contratto API ha solo `contractValueP
 
 ## 3. Schermate
 
-Menu in alto con le tre pagine, nome dell'espositore e tasto **Esci**.
+Menu in alto con le quattro pagine, nome dell'espositore e tasto **Esci**. La pagina iniziale dopo l'accesso è la **Home** (aggiunta il 4/12).
 
 ### 3.0 Accesso di prova
 - Un campo: ID dell'espositore di test. Il portale chiama `POST /dev/token` con il solo ruolo `EXHIBITOR`.
 - La pagina dice in modo evidente che è un **accesso di prova**.
 - Dopo il token il portale chiama `GET /portal/me`. Se risponde 404, esegue il logout e mostra "Espositore non trovato".
 
-### 3.1 Riepilogo (pagina iniziale)
+### 3.0 bis Home (pagina iniziale)
+Risponde a "cosa devo fare?". Usa le sorgenti di contratti e risultati: nessun dato nuovo dal backend.
+- Ragione sociale, codice e categoria da `/portal/me`.
+- **Da fare:** acconti e saldi non pagati dei contratti non annullati, in ordine di scadenza (quindi prima gli scaduti); quelli senza scadenza in fondo, dichiarati. Testi di stato come in 3.3, senza importi. Senza rate aperte: "Nessun pagamento in sospeso". Senza contratti: nessun dato, mai "nessun pagamento".
+- **Il tuo stand:** contratti non annullati dell'edizione più recente, con stand, numero e stato; la bozza è segnalata come non firmata.
+- **Ultima edizione:** visite e variazione sulla precedente come arrivano dai dati.
+- Ogni sorgente ha i propri stati di caricamento ed errore e la propria etichetta "dati demo".
+
+### 3.1 Riepilogo
 - Ragione sociale, codice e categoria da `/portal/me` (**dati veri**).
 - "Ultima edizione" = l'`editionYear` più alto tra i risultati ricevuti.
 - Quattro numeri di quell'edizione: visite, visite al m² (`visitsPerSqm`), superficie (`sqm`), importo netto (`contractedNet`).

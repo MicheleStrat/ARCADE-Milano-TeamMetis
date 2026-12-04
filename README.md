@@ -14,7 +14,7 @@ Questo ramo contiene l'area **BID**: database PostgreSQL, (in futuro) backend Ja
 | Schemi `analytics` e `portal` (KPI) | **Scritti e provati** con dati di prova |
 | ETL biglietteria e tornelli 2024/2025 | **Verificato sui file reali** (visite stand solo con dati di prova) |
 | Backend Spring Boot e contratto API | **Da fare** |
-| Portale espositori in Angular (BID-06) | **Prima versione**: accesso di prova e logout con revoca sul backend; riepilogo, visite e contratto con **dati demo** |
+| Portale espositori in Angular (BID-06) | **Prima versione**: accesso di prova e logout con revoca sul backend; home, riepilogo, visite e contratto con **dati demo** |
 | Dashboard staff in Angular (BID-05) | **Prima versione** con **dati demo** (giornata simulata); collegamento alle API da fare |
 | Scansione stand in Angular | **Da fare** |
 | Integrazione con Power Apps / Power BI | **Da configurare** (dipende da tenant e licenze Microsoft) |

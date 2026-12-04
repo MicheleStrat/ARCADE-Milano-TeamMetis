@@ -1,5 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { homePath } from './areas';
 import { AuthService } from './auth.service';
 import { NOTICE_MESSAGES } from './messages';
 import { SessionStore } from './session.store';
@@ -55,6 +56,6 @@ export class LoginPage {
     this.busy.set(true);
     const entered = await this.auth.login(id);
     this.busy.set(false);
-    if (entered) await this.router.navigateByUrl('/riepilogo');
+    if (entered) await this.router.navigateByUrl(homePath('exhibitor'));
   }
 }
