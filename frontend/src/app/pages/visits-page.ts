@@ -2,7 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { byDayHour, byStand, totalVisits, yearsDesc } from '../data/aggregate';
 import { loadRows } from '../data/load-rows';
 import { VISITS } from '../data/sources';
-import { dateIt, decimal } from '../format/format';
+import { dateIt, decimal, hourText } from '../format/format';
 import { DemoBadge, StateBox } from '../shared/ui';
 
 @Component({
@@ -16,7 +16,7 @@ import { DemoBadge, StateBox } from '../shared/ui';
     } @else if (!years().length) {
       <app-state-box kind="empty" />
     } @else {
-      <label>Edizione
+      <label class="picker">Edizione
         <select (change)="choose($event)">
           @for (y of years(); track y) { <option [value]="y" [selected]="y === year()">{{ y }}</option> }
         </select>
@@ -30,7 +30,7 @@ import { DemoBadge, StateBox } from '../shared/ui';
         <ul class="bars">
           @for (slot of slots(); track slot.date + slot.hour) {
             <li>
-              <span>{{ dateIt(slot.date) }} · {{ slot.hour }}:00</span>
+              <span>{{ dateIt(slot.date) }} · {{ hourText(slot.hour) }}</span>
               <span class="bar" aria-hidden="true"><i [style.width.%]="(slot.visits / peak()) * 100"></i></span>
               <strong>{{ decimal(slot.visits) }}</strong>
             </li>
@@ -39,7 +39,7 @@ import { DemoBadge, StateBox } from '../shared/ui';
       </section>
       <section class="panel">
         <h2>Per stand</h2>
-        <table>
+        <table class="numbers">
           <thead><tr><th scope="col">Stand</th><th scope="col">Visite</th></tr></thead>
           <tbody>
             @for (row of stands(); track row.standCode) {
@@ -56,6 +56,7 @@ export class VisitsPage {
   readonly data = loadRows(this.source);
   readonly dateIt = dateIt;
   readonly decimal = decimal;
+  readonly hourText = hourText;
   private readonly chosen = signal<number | null>(null);
 
   private readonly all = computed(() => {

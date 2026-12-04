@@ -1,8 +1,8 @@
 import { Component, computed, inject } from '@angular/core';
 import { loadRows } from '../data/load-rows';
-import { PortalContract } from '../data/models';
+import { ContractStatus, PortalContract } from '../data/models';
 import { CONTRACTS } from '../data/sources';
-import { CONTRACT_STATUS, DASH, dateIt, isoDay, money, paymentStatus, ratioPercent } from '../format/format';
+import { CONTRACT_STATUS, DASH, dateIt, isOverdue, isoDay, money, paymentStatus, ratioPercent } from '../format/format';
 import { DemoBadge, StateBox } from '../shared/ui';
 
 @Component({
@@ -16,7 +16,7 @@ import { DemoBadge, StateBox } from '../shared/ui';
     } @else {
       @for (c of contracts(); track c.contractId) {
         <section class="panel">
-          <h2>{{ c.contractNumber }} · Edizione {{ c.editionYear }} · {{ status[c.status] }}</h2>
+          <h2>{{ c.contractNumber }} · Edizione {{ c.editionYear }} <span class="chip">{{ status[c.status] }}</span></h2>
           <dl>
             <dt>Firmato il</dt><dd>{{ c.signedOn ? dateIt(c.signedOn) : dash + ' (non firmato o data non disponibile)' }}</dd>
             <dt>Stand</dt><dd>{{ c.stands || dash + ' (nessuno stand indicato)' }}</dd>
@@ -26,8 +26,13 @@ import { DemoBadge, StateBox } from '../shared/ui';
           </dl>
           <h3>Pagamenti</h3>
           <dl>
-            <dt>Acconto</dt><dd>{{ deposit(c) }}</dd>
-            <dt>Saldo</dt><dd>{{ balance(c) }}</dd>
+            @for (payment of payments(c); track payment.label) {
+              <dt>{{ payment.label }}</dt>
+              <dd [class.overdue]="payment.overdue">
+                @if (payment.overdue) { <span aria-hidden="true">⚠</span> }
+                {{ payment.text }}
+              </dd>
+            }
           </dl>
         </section>
       } @empty {
@@ -51,11 +56,18 @@ export class ContractPage {
     return state.kind === 'ready' ? [...state.rows].sort((a, b) => b.editionYear - a.editionYear) : [];
   });
 
-  deposit(c: PortalContract): string {
-    return paymentStatus(c.depositPaidOn, c.depositDueOn, c.status, this.today);
+  payments(c: PortalContract) {
+    return [
+      this.payment('Acconto', c.depositPaidOn, c.depositDueOn, c.status),
+      this.payment('Saldo', c.balancePaidOn, c.balanceDueOn, c.status),
+    ];
   }
 
-  balance(c: PortalContract): string {
-    return paymentStatus(c.balancePaidOn, c.balanceDueOn, c.status, this.today);
+  private payment(label: string, paidOn: string | null, dueOn: string | null, status: ContractStatus) {
+    return {
+      label,
+      text: paymentStatus(paidOn, dueOn, status, this.today),
+      overdue: isOverdue(paidOn, dueOn, status, this.today),
+    };
   }
 }

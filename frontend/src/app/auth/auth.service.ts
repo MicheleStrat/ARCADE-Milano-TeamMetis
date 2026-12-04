@@ -1,5 +1,5 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { firstValueFrom, timeout } from 'rxjs';
 import { API } from './auth.interceptor';
 import { Notice, PortalProfile, SessionStore, SessionUser, exhibitorUser, staffUser } from './session.store';
@@ -14,6 +14,10 @@ export class AuthService {
   private readonly tabs = inject(TabSync);
   private sendingToken: string | null = null;
   private successNotice: Notice = 'logged-out';
+  private readonly inFlight = signal(false);
+
+  /** Vero mentre una richiesta di logout aspetta risposta. */
+  readonly sending = this.inFlight.asReadonly();
 
   /** Accesso di prova degli espositori: esiste solo se il backend gira con il profilo dev. */
   async login(exhibitorId: number): Promise<boolean> {
@@ -65,6 +69,7 @@ export class AuthService {
       return;
     }
     this.successNotice = successNotice;
+    this.inFlight.set(true);
     this.session.lock();
     await this.send();
   }
@@ -77,6 +82,7 @@ export class AuthService {
     const token = this.session.token;
     if (this.sendingToken === token) return;
     this.sendingToken = token;
+    this.inFlight.set(true);
     try {
       await firstValueFrom(this.http.post(`${API}/auth/logout`, null).pipe(timeout(LOGOUT_TIMEOUT_MS)));
       if (this.session.token !== token) return; // risposta di una sessione vecchia
@@ -88,7 +94,10 @@ export class AuthService {
       if (error instanceof HttpErrorResponse && error.status === 401) this.session.clear('ended');
       // altrimenti resta "logout non confermato"
     } finally {
-      if (this.sendingToken === token) this.sendingToken = null;
+      if (this.sendingToken === token) {
+        this.sendingToken = null;
+        this.inFlight.set(false);
+      }
     }
   }
 }

@@ -3,9 +3,11 @@ import { ContractStatus } from '../data/models';
 export const DASH = '—';
 type Value = number | null | undefined;
 
-const euro = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' });
-const plain = new Intl.NumberFormat('it-IT', { maximumFractionDigits: 2 });
-const signed = new Intl.NumberFormat('it-IT', { maximumFractionDigits: 2, signDisplay: 'exceptZero' });
+// Di suo l'italiano non separa le migliaia a quattro cifre: in colonna "9000" e "12.000" si leggono male.
+const GROUPED = { useGrouping: true } as const;
+const euro = new Intl.NumberFormat('it-IT', { ...GROUPED, style: 'currency', currency: 'EUR' });
+const plain = new Intl.NumberFormat('it-IT', { ...GROUPED, maximumFractionDigits: 2 });
+const signed = new Intl.NumberFormat('it-IT', { ...GROUPED, maximumFractionDigits: 2, signDisplay: 'exceptZero' });
 
 const orDash = (value: Value, format: (n: number) => string) => (value == null ? DASH : format(value));
 
@@ -20,10 +22,18 @@ export function dateIt(value: string | null | undefined): string {
   return value ? value.split('-').reverse().join('/') : DASH;
 }
 
+export const hourText = (hour: number) => `${String(hour).padStart(2, '0')}:00`;
+
 /** Giorno locale in formato YYYY-MM-DD. */
 export function isoDay(now: Date): string {
   const two = (n: number) => String(n).padStart(2, '0');
   return `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
+}
+
+export function isOverdue(
+  paidOn: string | null, dueOn: string | null, status: ContractStatus, today: string,
+): boolean {
+  return !paidOn && status !== 'CANCELLED' && !!dueOn && dueOn < today;
 }
 
 export function paymentStatus(
@@ -32,7 +42,7 @@ export function paymentStatus(
   if (paidOn) return `Pagato il ${dateIt(paidOn)}`;
   if (status === 'CANCELLED') return `${DASH} (contratto annullato)`;
   if (!dueOn) return `${DASH} (scadenza non disponibile)`;
-  return dueOn < today ? `Scaduto il ${dateIt(dueOn)}` : `Da pagare entro il ${dateIt(dueOn)}`;
+  return isOverdue(paidOn, dueOn, status, today) ? `Scaduto il ${dateIt(dueOn)}` : `Da pagare entro il ${dateIt(dueOn)}`;
 }
 
 export const CONTRACT_STATUS: Record<ContractStatus, string> = {

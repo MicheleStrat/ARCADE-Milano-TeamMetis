@@ -32,7 +32,7 @@ import { DemoBadge, StateBox } from '../shared/ui';
       <section class="panel">
         <h2>Confronto tra edizioni</h2>
         <p class="hint">Importi IVA esclusa. “—” indica un dato non disponibile.</p>
-        <table>
+        <table class="comparison">
           <thead>
             <tr>
               <th scope="col">Anno</th><th scope="col">Visite</th><th scope="col">Visite al m²</th>

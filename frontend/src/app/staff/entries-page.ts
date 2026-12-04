@@ -54,13 +54,14 @@ const DASHES = ['', '8 5', '2 4']; // le linee si distinguono anche senza colore
               <svg width="36" height="8" aria-hidden="true">
                 <line x1="0" y1="4" x2="36" y2="4" [attr.stroke-dasharray]="line.dash" />
               </svg>
-              {{ line.code }}
+              {{ line.name }}
             </li>
           }
         </ul>
         <details>
           <summary>Valori in tabella</summary>
-          <table>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Valori del grafico">
+          <table class="numbers">
             <thead>
               <tr><th scope="col">Ora</th>@for (view of views(); track view.code) { <th scope="col">{{ view.name }} (stima)</th> }</tr>
             </thead>
@@ -70,6 +71,7 @@ const DASHES = ['', '8 5', '2 4']; // le linee si distinguono anche senza colore
               }
             </tbody>
           </table>
+          </div>
         </details>
       </section>
     }
@@ -97,6 +99,7 @@ export class EntriesPage {
     const top = this.top();
     return this.views().map((view, index) => ({
       code: view.code,
+      name: view.name,
       dash: DASHES[index % DASHES.length],
       points: view.series
         .map((value, i) => `${(i / (DAY_STEPS - 1)) * WIDTH},${HEIGHT - (value / top) * (HEIGHT - 6) - 3}`)

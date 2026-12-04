@@ -11,18 +11,20 @@ import { StaffLoginPage } from './staff/staff-login-page';
 import { StaffShell } from './staff/staff-shell';
 import { StandsPage } from './staff/stands-page';
 
+const title = (page: string) => `${page} · ARCADE Milano`;
+
 export const routes: Routes = [
-  { path: 'accesso', component: LoginPage, canActivate: [guestGuard] },
-  { path: 'staff/accesso', component: StaffLoginPage, canActivate: [guestGuard] },
+  { path: 'accesso', component: LoginPage, title: title('Accesso espositori'), canActivate: [guestGuard] },
+  { path: 'staff/accesso', component: StaffLoginPage, title: title('Accesso staff'), canActivate: [guestGuard] },
   {
     path: 'staff',
     component: StaffShell,
     canActivate: [areaGuard('staff')],
     canActivateChild: [areaGuard('staff')],
     children: [
-      { path: 'affollamento', component: CrowdPage },
-      { path: 'ingressi', component: EntriesPage },
-      { path: 'stand', component: StandsPage },
+      { path: 'affollamento', component: CrowdPage, title: title('Affollamento') },
+      { path: 'ingressi', component: EntriesPage, title: title('Ingressi e andamento') },
+      { path: 'stand', component: StandsPage, title: title('Stand') },
       { path: '', pathMatch: 'full', redirectTo: 'affollamento' },
     ],
   },
@@ -32,9 +34,9 @@ export const routes: Routes = [
     canActivate: [areaGuard('exhibitor')],
     canActivateChild: [areaGuard('exhibitor')],
     children: [
-      { path: 'riepilogo', component: SummaryPage },
-      { path: 'visite', component: VisitsPage },
-      { path: 'contratto', component: ContractPage },
+      { path: 'riepilogo', component: SummaryPage, title: title('Riepilogo') },
+      { path: 'visite', component: VisitsPage, title: title('Visite') },
+      { path: 'contratto', component: ContractPage, title: title('Contratto') },
       { path: '', pathMatch: 'full', redirectTo: 'riepilogo' },
     ],
   },

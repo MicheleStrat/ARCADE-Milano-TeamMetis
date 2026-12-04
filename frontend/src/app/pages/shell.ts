@@ -8,7 +8,7 @@ import { SessionStore } from '../auth/session.store';
   imports: [RouterOutlet, RouterLink, RouterLinkActive],
   template: `
     @if (session.status() === 'authenticated') {
-      <header class="topbar">
+      <header class="chrome topbar">
         <strong>{{ session.profile()?.legalName }}</strong>
         <nav class="pills" aria-label="Sezioni">
           <a routerLink="/riepilogo" routerLinkActive="active" ariaCurrentWhenActive="page">Riepilogo</a>
