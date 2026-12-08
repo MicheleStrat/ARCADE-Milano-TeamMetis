@@ -1,6 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { SessionStore } from '../auth/session.store';
+import { latestEdition } from '../data/aggregate';
 import { loadRows } from '../data/load-rows';
 import { PortalContract, PortalKpi } from '../data/models';
 import { CONTRACTS, KPI } from '../data/sources';
@@ -130,7 +131,7 @@ export class HomePage {
   });
   readonly latest = computed(() => {
     const state = this.kpi.state();
-    return state.kind === 'ready' ? [...state.rows].sort((a, b) => b.editionYear - a.editionYear)[0] : undefined;
+    return state.kind === 'ready' ? latestEdition(state.rows) : undefined;
   });
   readonly kpiBox = computed(() => {
     const kind = this.kpi.state().kind;

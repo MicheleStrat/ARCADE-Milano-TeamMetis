@@ -1,6 +1,8 @@
-# Scaletta della demo (SAL 2, 4 dicembre 2026)
+# Scaletta della demo (presentazione finale, 11 dicembre 2026)
 
-Demo in locale, su Windows. Provata il 2/12 sul computer di sviluppo. Il server Azure non è stato provato.
+Demo in locale, su Windows, sul computer di sviluppo. Il server Azure non è stato provato.
+
+Punti 1–3 provati il 2/12 (SAL 2). Punti 4, 6 e 7 provati l'8/12; del punto 5, l'8/12 sono stati ricontrollati solo accesso e Affollamento.
 
 ## Prima di cominciare
 
@@ -100,13 +102,42 @@ La giornata simulata parte all'accesso e avanza di 15 minuti ogni 3 secondi.
 
 **Da dire:** la giornata, le capienze e gli stand sono inventati; le presenze sono stime; il collegamento alle API `/ops/*` non è fatto.
 
-## 6. Portale espositori
+## 6. Portale espositori (dati caricati)
 
-Aprire `http://localhost:4200/accesso`, ID `136`.
+Eseguire prima il punto 4, poi aprire `http://localhost:4200/accesso`, ID `136`.
 
-Dopo l'accesso si arriva sulla **Home** (pagamenti da fare, stand, ultima edizione). Mostrare poi **Riepilogo**, **Visite**, **Contratto** ed **Esci**.
+1. **Home:** acconto e saldo 2026 da pagare, "Il tuo stand (2026)" P1-C15, ultima edizione (2025) con 208 visite.
+2. **Riepilogo:** confronto 2024, 2025 e 2026. Le visite ci sono solo per il 2025; il 2024 e il 2026 mostrano "—".
+3. **Visite:** 2025, totale 208, andamento per giorno e ora.
+4. **Contratto:** il contratto appena venduto (`C2026-0001`) e quelli del 2025 e del 2024.
+5. **Esci**, poi entrare con ID `137`: nome, stand e numeri cambiano.
 
-**Da dire:** accesso, logout e profilo vengono dal backend; i numeri delle quattro pagine sono **inventati** e non sono quelli di questo espositore. Il contratto venduto al punto 4 non compare nel portale. L'isolamento dei dati sugli endpoint non è completato perché gli endpoint dei dati mancano.
+**Da dire:**
+- Contratti, visite e risultati vengono dal database; ogni espositore vede solo i propri (provato dai test).
+- L'accesso è **di prova**, senza password: il login vero non è fatto.
+- La data di firma è quella del giorno della demo; acconto e saldo 2026 risultano già scaduti (vedi punto 4).
+
+## 7. Sito pubblico: richiesta di uno stand
+
+Aprire `http://localhost:4200/espositori` (anche dal collegamento nella pagina di accesso).
+
+1. **Presentazione:** i tre padiglioni con il prezzo al m².
+2. **Stand:** 129 stand liberi dopo il punto 4; lo stand appena venduto (P1-C15) non c'è. Filtrare per padiglione, posizione e metri quadrati.
+3. **Richiedi** su uno stand, inviare il modulo vuoto per mostrare i controlli, poi compilarlo con **dati inventati**.
+4. Mostrare il numero della richiesta, poi elencare le richieste arrivate:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\demo.ps1 richieste
+```
+
+**Da dire:**
+- La richiesta **non blocca** lo stand e non è un contratto: nessun pagamento, nessuna email, nessun accesso al portale per chi la invia.
+- Non c'è una schermata per il commerciale: le richieste si leggono dal database.
+- Testi e informativa privacy sono **segnaposto**; i prezzi sono da confermare, IVA esclusa.
+- Le scelte del sito sono **ipotesi di lavoro**: i product owner non hanno ancora risposto ([10-domande-product-owner.md](10-domande-product-owner.md)).
+- Non c'è un limite al numero di invii: il sito **non va pubblicato così**.
+
+`ripristina` cancella le richieste, perché ricrea la copia del database.
 
 ## Se qualcosa va storto
 

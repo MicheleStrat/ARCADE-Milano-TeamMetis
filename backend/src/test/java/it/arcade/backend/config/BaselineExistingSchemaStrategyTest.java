@@ -30,8 +30,8 @@ class BaselineExistingSchemaStrategyTest {
 
             new BaselineExistingSchemaStrategy().migrate(flyway);
 
-            assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("16");
-            assertThat(flyway.info().applied()).hasSize(7);
+            assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("17");
+            assertThat(flyway.info().applied()).hasSize(8);
         }
     }
 
@@ -46,8 +46,8 @@ class BaselineExistingSchemaStrategyTest {
             Flyway flyway = config(pg).load();
             new BaselineExistingSchemaStrategy().migrate(flyway);
 
-            assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("16");
-            assertThat(flyway.info().applied()).hasSize(3); // riferimento + V6 + V16, nessuna altra migrazione rieseguita
+            assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("17");
+            assertThat(flyway.info().applied()).hasSize(4); // riferimento + V6 + V16 + V17, nessuna altra migrazione rieseguita
             assertThat(jdbc.queryForObject("SELECT count(*) FROM core.edition", Integer.class)).isEqualTo(3);
         }
     }
@@ -61,10 +61,10 @@ class BaselineExistingSchemaStrategyTest {
             jdbc.execute("DROP TABLE flyway_schema_history");
 
             Flyway flyway = config(pg).load();
-            new BaselineExistingSchemaStrategy().migrate(flyway); // riesegue V6 e V16: devono essere innocue
+            new BaselineExistingSchemaStrategy().migrate(flyway); // riesegue V6, V16 e V17: devono essere innocue
 
-            assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("16");
-            assertThat(flyway.info().applied()).hasSize(3);
+            assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("17");
+            assertThat(flyway.info().applied()).hasSize(4);
         }
     }
 }

@@ -6,7 +6,9 @@ import { SessionStore } from './session.store';
 export const API = '/api/v1';
 
 export const authInterceptor: HttpInterceptorFn = (request, next) => {
-  if (!request.url.startsWith(`${API}/`) || request.url === `${API}/dev/token`) return next(request);
+  // Il sito pubblico e il token di prova partono senza sessione e senza intestazione di accesso.
+  const open = request.url === `${API}/dev/token` || request.url.startsWith(`${API}/public/`);
+  if (!request.url.startsWith(`${API}/`) || open) return next(request);
 
   const session = inject(SessionStore);
   const isLogout = request.url === `${API}/auth/logout`;

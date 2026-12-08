@@ -1,6 +1,6 @@
 import { PortalContract, PortalKpi, PortalVisit } from './models';
 
-// DATI INVENTATI per lo sviluppo: non descrivono nessun espositore reale.
+// DATI INVENTATI, usati solo dai test: non descrivono nessun espositore reale.
 export const DEMO_CONTRACTS: PortalContract[] = [
   { contractId: 3, contractNumber: 'DEMO-2026-001', editionYear: 2026, status: 'SIGNED', signedOn: '2026-10-20',
     listAmount: 12000, discountPct: 0.05, netAmount: 11400, stands: 'DEMO-01',

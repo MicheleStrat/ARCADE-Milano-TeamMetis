@@ -1,6 +1,6 @@
 # Assegnazione dei task BID
 
-Aggiornato: 2 dicembre 2026 · Team leader: Mattia Billong
+Aggiornato: 8 dicembre 2026 (BID-06 e date; il resto al 2/12) · Team leader: Mattia Billong
 
 **I task di questo documento sono quelli delle issue su GitHub** (repository `MicheleStrat/ARCADE-Milano-TeamMetis`): stessi codici, stessi titoli, stesso numero di issue. Le issue sono la fonte; qui si aggiungono responsabile, note e punti aperti. Il Project di GitHub non è stato letto (non è pubblico): se ha stati propri, vanno ricontrollati lì.
 
@@ -27,7 +27,7 @@ Il SAL 2 è stato spostato. Non ci sono nuove scadenze per i singoli task.
 | Data | Evento |
 |---|---|
 | **Ven 4/12** | **SAL 2**: edizioni 2024/2025 caricate, anomalie e riconciliazione, un contratto 2026 venduto, prime dashboard |
-| Ven 4/12 | Presentazione finale |
+| **Ven 11/12** | **Presentazione finale** (scaletta in [09-scaletta-demo-sal2.md](09-scaletta-demo-sal2.md)) |
 
 ## Pronti per il SAL 2? (prova del 2/12)
 
@@ -117,15 +117,15 @@ Responsabile: Mattia. **Prima versione unita a `BID`** il 30/11 (PR #101): dashb
 
 ## BID-06 — Portale web per gli espositori (`#34`, aperta)
 
-Responsabile: Mattia. **Prima versione unita a `BID`** il 30/11 (PR #100): portale in `frontend/` e logout con revoca delle sessioni nel backend. Specifica e piano in `docs/superpowers/`. Dipende ancora da `/portal/me/**` di BID-04: c'è solo `/portal/me`. Provata in locale con test automatici e nel browser (il 30/11 con due espositori inventati, il 2/12 con un espositore dei dati caricati), non sul server Azure.
+Responsabile: Mattia. **Prima versione unita a `BID`** il 30/11 (PR #100): portale in `frontend/` e logout con revoca delle sessioni nel backend. Specifica e piano in `docs/superpowers/`. L'8/12, sul ramo `portale-e-sito-pubblico` (**non ancora unito a `BID`**), aggiunti gli endpoint `/portal/me/contracts`, `/visits` e `/kpi`, che il piano assegnava a BID-04: **Alessandro va avvisato** per non rifarli. Provata in locale con test automatici e nel browser (il 30/11 con due espositori inventati, il 2/12 con un espositore dei dati caricati, l'8/12 con due espositori dei dati caricati), non sul server Azure.
 
 | Issue | Task | Stato | Note |
 |---|---|---|---|
 | `#35` | BID-06-01 Implementare l'accesso degli espositori. | Aperta | Fatto l'accesso **di prova** (profilo `dev`, senza password) e il logout che revoca le sessioni. Manca il login vero (email del referente; Entra ID non configurato). |
-| `#36` | BID-06-02 Visualizzare le visite ricevute dai relativi stand. | Aperta | Schermata Visite pronta, con **dati demo**. |
-| `#37` | BID-06-03 Predisporre il riepilogo delle prestazioni e il confronto tra edizioni. | Aperta | Schermata Riepilogo pronta, con **dati demo**. Ci sono anche la schermata Contratto e, dal 4/12 (ramo `homepage-espositori`), la Home con pagamenti da fare, stand e ultima edizione: sempre con dati demo. |
-| `#38` | BID-06-04 Recuperare i dati dalle API e dal modello condiviso. | Aperta | **Parziale**: accesso, logout e profilo usano il backend. Mancano `/portal/me/contracts`, `/visits` e `/kpi` (richiesta inviata ad Alessandro). |
-| `#39` | BID-06-05 Separare rigorosamente i dati appartenenti a espositori diversi. | Aperta | **Non completata.** Isolamento a livello database e `/portal/me` provato dai test; mancano i test sugli endpoint dei dati, che non esistono ancora. I dati demo non provano l'isolamento. |
+| `#36` | BID-06-02 Visualizzare le visite ricevute dai relativi stand. | Aperta | Schermata Visite con i **dati caricati** (ramo `portale-e-sito-pubblico`). Le visite agli stand esistono solo per il 2025. |
+| `#37` | BID-06-03 Predisporre il riepilogo delle prestazioni e il confronto tra edizioni. | Aperta | Riepilogo, Contratto e Home con i **dati caricati** (ramo `portale-e-sito-pubblico`). Il 2024 non ha visite, quindi per il 2025 la variazione delle visite non è disponibile. |
+| `#38` | BID-06-04 Recuperare i dati dalle API e dal modello condiviso. | Aperta | **Fatto** sul ramo `portale-e-sito-pubblico`: accesso, logout, profilo, contratti, visite e risultati vengono dal backend. Da unire a `BID`. |
+| `#39` | BID-06-05 Separare rigorosamente i dati appartenenti a espositori diversi. | Aperta | Test automatici sui tre endpoint dei dati (ramo `portale-e-sito-pubblico`): ogni espositore vede solo i propri, lo staff è rifiutato. Resta l'accesso **di prova**, che permette di entrare come qualunque espositore. |
 
 ## SHARED-01 — Definizione dei KPI e delle regole di calcolo (`#40`, aperta)
 
@@ -215,7 +215,7 @@ Il documento del 4 novembre usava codici `B…` che compaiono ancora in commit e
 | Funzione | Proposta di assegnazione |
 |---|---|
 | Mappa interattiva degli stand (selezione, prezzo, riserva a tempo) | Michele e Andrea per la parte Angular; Mattia per le API di riserva (la riserva temporanea è già in B3a); planimetria vera da chiedere al cliente |
-| Sito pubblico con contatto e richiesta di prenotazione | Mattia (API e regole), Andrea (interfaccia) |
+| Sito pubblico con contatto e richiesta di prenotazione | Mattia (API e regole), Andrea (interfaccia). L'8/12 prima versione di Mattia sul ramo `portale-e-sito-pubblico`, con ipotesi da confermare coi product owner |
 | Conteggio persone con sensori | Alessandro, **solo simulato** finché il referente privacy non decide |
 
 ## Punti che il team leader deve sciogliere

@@ -143,6 +143,13 @@ describe('Home espositore', () => {
     expect(missing.part('ultima-edizione')).toContain('Variazione non disponibile');
   });
 
+  it('ultima edizione: salta quella che non ha ancora visite', async () => {
+    const future = { ...DEMO_KPI[1], editionYear: 2026, visits: null, visitsDeltaPct: null, prevYear: 2025 };
+    const { part } = await render({ kpi: source([...DEMO_KPI, future]) });
+    expect(part('ultima-edizione')).toContain('Ultima edizione (2025)');
+    expect(part('ultima-edizione')).toContain('301');
+  });
+
   it('l’etichetta demo segue ogni sorgente', async () => {
     const mixed = await render({ contracts: source(DEMO_CONTRACTS, false) });
     expect(mixed.part('da-fare')).not.toContain('dati demo');

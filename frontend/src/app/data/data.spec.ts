@@ -1,3 +1,5 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Injector, runInInjectionContext } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Subject, throwError } from 'rxjs';
@@ -11,10 +13,16 @@ const visit = (standCode: string, visitDate: string, visitHour: number, visits: 
   ({ editionYear: Number(visitDate.slice(0, 4)), standCode, visitDate, visitHour, visits });
 
 describe('dati', () => {
-  it('le sorgenti iniziali dichiarano di essere demo', () => {
-    for (const token of [CONTRACTS, VISITS, KPI]) {
-      expect(TestBed.inject<DataSource<unknown>>(token).demo).toBe(true);
+  it('le sorgenti leggono le API del portale', () => {
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    const server = TestBed.inject(HttpTestingController);
+    for (const [token, path] of [[CONTRACTS, 'contracts'], [VISITS, 'visits'], [KPI, 'kpi']] as const) {
+      const source = TestBed.inject<DataSource<unknown>>(token);
+      expect(source.demo).toBe(false);
+      source.load().subscribe();
+      server.expectOne(`/api/v1/portal/me/${path}`).flush([]);
     }
+    server.verify();
   });
 
   it('aggrega le visite per anno, ora e stand', () => {

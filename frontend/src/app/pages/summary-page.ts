@@ -1,5 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
 import { SessionStore } from '../auth/session.store';
+import { latestEdition } from '../data/aggregate';
 import { loadRows } from '../data/load-rows';
 import { KPI } from '../data/sources';
 import { DASH, decimal, money, signedPercent } from '../format/format';
@@ -75,7 +76,7 @@ export class SummaryPage {
     const state = this.data.state();
     return state.kind === 'ready' ? [...state.rows].sort((a, b) => b.editionYear - a.editionYear) : [];
   });
-  readonly latest = computed(() => this.rows()[0]);
+  readonly latest = computed(() => latestEdition(this.rows()));
   readonly tiles = computed(() => {
     const last = this.latest();
     return last

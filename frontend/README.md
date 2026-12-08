@@ -4,9 +4,10 @@ Applicazione Angular 21. Specifica: `docs/superpowers/specs/2026-11-28-bid06-por
 
 ## Cosa fa oggi
 
-- **Dal backend vero:** accesso di prova, logout e profilo.
-- **Dati demo (inventati):** Home (pagina iniziale: pagamenti da fare, stand, ultima edizione), Riepilogo, Visite e Contratto. L'etichetta "dati demo" lo segnala.
-- La separazione dei dati tra espositori (`#39`) **non è completata**: richiede gli endpoint `/portal/me/**` e i loro test.
+- **Dal backend:** accesso di prova, logout, profilo, e i dati di Home (pagamenti da fare, stand, ultima edizione), Riepilogo, Visite e Contratto, dagli endpoint `/portal/me/**`.
+- La separazione dei dati tra espositori (`#39`) è provata dai test del backend sui tre endpoint.
+- **Sito pubblico, senza accesso:** `/espositori` (presentazione), `/espositori/stand` (stand liberi e filtri), `/espositori/richiesta/:codice` (richiesta). Le chiamate a `/api/v1/public/**` partono senza token.
+- I dati in `src/app/data/demo-data.ts` sono inventati e servono solo ai test.
 
 ## Avvio
 
@@ -31,11 +32,9 @@ npx ng test --watch=false
 npx ng build
 ```
 
-## Collegare un endpoint vero
+## Sorgenti dei dati del portale
 
-1. Scrivere una sorgente che implementa `DataSource<T>` (`src/app/data/sources.ts`) con `demo = false` e legge l'endpoint con `HttpClient`: il token lo aggiunge l'interceptor.
-2. Registrarla in `app.config.ts` al posto di quella demo, con il token `CONTRACTS`, `VISITS` o `KPI`. Le pagine non cambiano e l'etichetta demo sparisce da sola.
-3. Nel backend autorizzare il percorso in `SecurityConfig` e provare che un espositore non veda i dati di un altro.
+Le pagine leggono i token `CONTRACTS`, `VISITS` e `KPI` (`src/app/data/sources.ts`), che chiamano le API con `HttpClient`: il token di accesso lo aggiunge l'interceptor. Una sorgente con `demo = true` fa comparire l'etichetta "dati demo".
 
 ## Dashboard staff (BID-05)
 

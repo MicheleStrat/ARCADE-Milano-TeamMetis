@@ -51,10 +51,14 @@ public class SecurityConfig {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(a -> a
                         .requestMatchers("/health", "/dev/token").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/public/stands").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/public/stand-requests").permitAll()
                         .requestMatchers("/me").authenticated()
                         .requestMatchers(HttpMethod.POST, "/auth/logout").authenticated()
                         .requestMatchers("/editions").hasAnyRole("ADMIN", "COMMERCIAL", "OPS", "EXHIBITOR")
                         .requestMatchers("/portal/me").hasRole("EXHIBITOR")
+                        .requestMatchers(HttpMethod.GET, "/portal/me/contracts", "/portal/me/visits",
+                                "/portal/me/kpi").hasRole("EXHIBITOR")
                         .requestMatchers(HttpMethod.POST, "/quotes", "/quotes/*/send", "/quotes/*/confirm",
                                 "/quotes/*/contract").hasAnyRole("ADMIN", "COMMERCIAL")
                         .requestMatchers(HttpMethod.GET, "/quotes/*").hasAnyRole("ADMIN", "COMMERCIAL")

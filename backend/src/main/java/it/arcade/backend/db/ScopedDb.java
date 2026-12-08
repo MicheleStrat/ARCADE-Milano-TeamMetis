@@ -35,6 +35,11 @@ public class ScopedDb {
         return writeAs(DbRole.SESSION, work);
     }
 
+    /** Sito senza accesso: ruolo che legge il catalogo e inserisce richieste. */
+    public <T> T writePublic(Function<JdbcClient, T> work) {
+        return writeAs(DbRole.PUBLIC, work);
+    }
+
     private <T> T writeAs(DbRole role, Function<JdbcClient, T> work) {
         return writeTx.execute(status -> {
             jdbc.sql("SET LOCAL ROLE " + role.sqlName()).update();
