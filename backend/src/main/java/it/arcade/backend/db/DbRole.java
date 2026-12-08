@@ -8,7 +8,8 @@ import it.arcade.backend.security.Role;
 public enum DbRole {
     STAFF("arcade_app"),
     PORTAL("arcade_portal"),
-    SESSION("arcade_session");
+    SESSION("arcade_session"),
+    PUBLIC("arcade_public");
 
     private final String sqlName;
 
