@@ -51,6 +51,8 @@ public class SecurityConfig {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(a -> a
                         .requestMatchers("/health", "/dev/token").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/public/stands").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/public/stand-requests").permitAll()
                         .requestMatchers("/me").authenticated()
                         .requestMatchers(HttpMethod.POST, "/auth/logout").authenticated()
                         .requestMatchers("/editions").hasAnyRole("ADMIN", "COMMERCIAL", "OPS", "EXHIBITOR")
