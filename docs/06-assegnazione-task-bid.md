@@ -123,7 +123,7 @@ Responsabile: Mattia. **Prima versione unita a `BID`** il 30/11 (PR #100): porta
 |---|---|---|---|
 | `#35` | BID-06-01 Implementare l'accesso degli espositori. | Aperta | Fatto l'accesso **di prova** (profilo `dev`, senza password) e il logout che revoca le sessioni. Manca il login vero (email del referente; Entra ID non configurato). |
 | `#36` | BID-06-02 Visualizzare le visite ricevute dai relativi stand. | Aperta | Schermata Visite con i **dati caricati** (ramo `portale-e-sito-pubblico`). Le visite agli stand esistono solo per il 2025. |
-| `#37` | BID-06-03 Predisporre il riepilogo delle prestazioni e il confronto tra edizioni. | Aperta | Riepilogo, Contratto e Home con i **dati caricati** (ramo `portale-e-sito-pubblico`). Senza visite il 2024 non ha la variazione sulle visite. |
+| `#37` | BID-06-03 Predisporre il riepilogo delle prestazioni e il confronto tra edizioni. | Aperta | Riepilogo, Contratto e Home con i **dati caricati** (ramo `portale-e-sito-pubblico`). Il 2024 non ha visite, quindi per il 2025 la variazione delle visite non è disponibile. |
 | `#38` | BID-06-04 Recuperare i dati dalle API e dal modello condiviso. | Aperta | **Fatto** sul ramo `portale-e-sito-pubblico`: accesso, logout, profilo, contratti, visite e risultati vengono dal backend. Da unire a `BID`. |
 | `#39` | BID-06-05 Separare rigorosamente i dati appartenenti a espositori diversi. | Aperta | Test automatici sui tre endpoint dei dati (ramo `portale-e-sito-pubblico`): ogni espositore vede solo i propri, lo staff è rifiutato. Resta l'accesso **di prova**, che permette di entrare come qualunque espositore. |
 
