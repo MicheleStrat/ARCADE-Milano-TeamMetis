@@ -1,7 +1,5 @@
 # Portale con i dati caricati e sito pubblico: piano di implementazione
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
-
 **Goal:** per l'11/12 il portale espositori mostra i dati del database e un sito pubblico permette di chiedere uno stand.
 
 **Architecture:** tre endpoint in sola lettura sulle viste `portal.*` già esistenti; due endpoint senza accesso con un ruolo database ristretto (`arcade_public`) e una tabella nuova (`core.stand_request`). In Angular le sorgenti demo diventano chiamate HTTP e si aggiungono tre pagine sotto `/espositori`.
@@ -13,7 +11,7 @@
 ## Global Constraints
 
 - Ramo di lavoro: `portale-e-sito-pubblico`, creato da `origin/BID`. Mai push su `BID`.
-- Commit solo se Mattia li ha autorizzati. Mai `Co-Authored-By`, mai riferimenti a Claude. Mai push senza richiesta.
+- Commit solo se Mattia li ha autorizzati. Mai push senza richiesta.
 - Non modificare dati o password di `arcade-db`. La demo usa `arcade-demo`.
 - Non toccare il ramo `Task-04`.
 - Test e commenti in italiano, come il resto del repository. In `scripts/demo.ps1` testo senza accenti.
