@@ -68,6 +68,17 @@ Quando esisterà il backend con Springdoc, il file generato va confrontato con q
 I codici sono parte del contratto: non si cambiano né si rimuovono dopo il congelamento.
 Aggiunti il 2026-11-16 con B3a: `EDITION_DATES_MISSING`, `PRICE_LIST_CONDITIONS_MISSING`, `INVALID_STATE_TRANSITION`, `STAND_NOT_SELLABLE` (modifica compatibile, da comunicare al BAD e a chi sviluppa Angular).
 
+## Sito pubblico (senza accesso)
+
+Due indirizzi aggiunti l'8/12 per la presentazione finale. **Non sono in `openapi.yaml`** e non fanno parte del contratto condiviso. Specifica: [2026-12-08-portale-dati-caricati-e-sito-pubblico-design.md](../superpowers/specs/2026-12-08-portale-dati-caricati-e-sito-pubblico-design.md).
+
+| Indirizzo | Risposta |
+|---|---|
+| `GET /public/stands` | `editionYear`, `pavilions[]` (`code`, `name`, `pricePerSqm`), `categories[]` (`categoryId`, `name`), `stands[]` liberi (`standCode`, `pavilionCode`, `sqm`, `positionType`, `indicativePrice`). Un prezzo che il listino non permette di calcolare è `null` |
+| `POST /public/stand-requests` | Corpo: `standCode`, `companyName`, `vatNumber`, `categoryId`, `city`, `contactName`, `email`, `privacyAccepted`. Risposta `201` con il solo `requestNumber` |
+
+Errori dell'invio: `422 VALIDATION_ERROR` (campi in `errors[]`), `422 STAND_NOT_SELLABLE` (stand inesistente o non più libero). La richiesta non blocca lo stand e non crea anagrafiche, preventivi o utenti. Non c'è un limite al numero di invii: **da non pubblicare così**.
+
 ## Collegamento con il database
 
 | Area API | Origine dei dati |

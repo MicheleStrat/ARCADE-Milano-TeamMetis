@@ -1,6 +1,6 @@
 # Backend ARCADE Milano (B2: scheletro)
 
-Spring Boot 3.5, Java 25, Maven (wrapper). Implementa `/health`, `/me`, `/editions` e `/portal/me` del contratto `docs/api/openapi.yaml`. Preventivi, contratti e pagamenti sono in B3.
+Spring Boot 3.5, Java 25, Maven (wrapper). Implementa `/health`, `/me`, `/editions` e `/portal/me/**` del contratto `docs/api/openapi.yaml`, più i due indirizzi del sito pubblico. Preventivi, contratti e pagamenti sono in B3.
 
 Specifica: `docs/superpowers/specs/2026-11-13-b2-scheletro-backend-design.md`.
 
@@ -64,8 +64,18 @@ Impostazioni (assunzioni da confermare): `arcade.quote.reservation-days` (14) e 
 
 Limiti: il listino e le date 2026 reali non esistono nel database; la conversione risponde `422 EDITION_DATES_MISSING` finché mancano i giorni di apertura. Provato solo con dati di test.
 
+## Portale espositori e sito pubblico
+
+- Portale (ruolo `EXHIBITOR`, ruolo del database `arcade_portal`): `GET /portal/me/contracts`, `/portal/me/visits?editionId=`, `/portal/me/kpi`. Leggono le viste `portal.*`; l'espositore viene solo dal token.
+- Sito senza accesso (ruolo del database `arcade_public`): `GET /public/stands` e `POST /public/stand-requests` (vedi [docs/api/README.md](../docs/api/README.md)). Le richieste finiscono in `core.stand_request`.
+
+Serve la migrazione `V17`, che Flyway applica all'avvio e che assegna `arcade_public` ad `arcade_backend`. Se crei l'account in seguito, lo assegna `scripts/crea-ruolo-backend.sql`.
+
+Specifica: `docs/superpowers/specs/2026-12-08-portale-dati-caricati-e-sito-pubblico-design.md`.
+
 ## Limiti noti
 
 - Il token di sviluppo usa una chiave locale: Entra ID non è configurato né provato.
-- Solo quattro endpoint; il resto del contratto non è implementato.
+- Il contratto `openapi.yaml` è implementato solo in parte.
+- Il sito pubblico non limita il numero di invii: il backend non va esposto così.
 - Provato solo sul database locale, non sul server Azure.

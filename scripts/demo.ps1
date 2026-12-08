@@ -3,6 +3,7 @@
 #   .\scripts\demo.ps1 ripristina   ricrea il database della demo copiando quello locale (che viene solo letto)
 #   .\scripts\demo.ps1 avvia        avvia database della demo, backend e frontend
 #   .\scripts\demo.ps1 contratto    vende un contratto 2026: preventivo, invio, conferma, conversione
+#   .\scripts\demo.ps1 richieste    elenca le richieste di stand arrivate dal sito pubblico
 #   .\scripts\demo.ps1 ferma        chiude backend, frontend e database della demo
 #
 # Il database della demo e' il contenitore "arcade-demo" (porta 55433): contiene una copia di "arcade-db".
@@ -10,7 +11,7 @@
 # Testo senza accenti: Windows PowerShell 5.1 li leggerebbe male.
 param(
     [Parameter(Position = 0)]
-    [ValidateSet('avvia', 'ripristina', 'contratto', 'ferma')]
+    [ValidateSet('avvia', 'ripristina', 'contratto', 'richieste', 'ferma')]
     [string]$Comando,
     # Primo dei tre giorni di apertura 2026 inseriti nella SOLA copia. E' una data inventata.
     [string]$Date2026 = '2026-12-18',
@@ -203,6 +204,7 @@ function Start-Demo($e) {
     Write-Host 'Demo pronta.'
     Write-Host '  Staff:      http://localhost:4200/staff/accesso'
     Write-Host "  Espositori: http://localhost:4200/accesso   (ID $Espositore)"
+    Write-Host '  Sito pubblico: http://localhost:4200/espositori'
 }
 
 function Invoke-Api([string]$metodo, [string]$percorso, $corpo, [hashtable]$intestazioni) {
@@ -253,13 +255,20 @@ function Sell-Contract {
     Write-Host "   Stand nel database: $(Invoke-Sql "select commercial_status from core.stand_edition where stand_edition_id = $stand")"
 }
 
+function Show-Requests {
+    if (-not (Test-Container $Demo)) { throw 'Il database della demo non esiste: esegui prima  .\scripts\demo.ps1 ripristina' }
+    Invoke-Docker start $Demo | Out-Null
+    Wait-Database $Demo
+    Invoke-Docker exec $Demo psql -U $script:Utente -d $script:Database -v ON_ERROR_STOP=1 -c "select r.request_number as numero, s.stand_code as stand, r.company_name as azienda, r.vat_number as piva, r.contact_name as referente, r.email, to_char(r.created_at at time zone 'Europe/Rome', 'DD/MM HH24:MI') as ricevuta from core.stand_request r join core.stand_edition se using (stand_edition_id) join core.stand s using (stand_id) order by r.request_id"
+}
+
 function Stop-Demo {
     Stop-Listener 4200 $Radice
     Stop-Listener 8080 'it.arcade.backend.BackendApplication'
     if ((Test-Docker) -and (Test-Container $Demo)) { Invoke-Docker stop $Demo | Out-Null; Write-Host 'Database della demo fermo.' }
 }
 
-if (-not $Comando) { Write-Host 'Uso: .\scripts\demo.ps1 ripristina | avvia | contratto | ferma'; exit 1 }
+if (-not $Comando) { Write-Host 'Uso: .\scripts\demo.ps1 ripristina | avvia | contratto | richieste | ferma'; exit 1 }
 if ($Comando -eq 'ferma') { Stop-Demo; exit 0 }
 
 $ambiente = Read-EnvFile
@@ -270,4 +279,5 @@ switch ($Comando) {
     'ripristina' { Restore-Demo $ambiente }
     'avvia'      { Start-Demo $ambiente }
     'contratto'  { Sell-Contract }
+    'richieste'  { Show-Requests }
 }
