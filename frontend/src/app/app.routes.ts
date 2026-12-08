@@ -9,6 +9,7 @@ import { VisitsPage } from './pages/visits-page';
 import { CatalogPage } from './public/catalog-page';
 import { LandingPage } from './public/landing-page';
 import { PublicShell } from './public/public-shell';
+import { RequestPage } from './public/request-page';
 import { CrowdPage } from './staff/crowd-page';
 import { EntriesPage } from './staff/entries-page';
 import { StaffLoginPage } from './staff/staff-login-page';
@@ -38,6 +39,7 @@ export const routes: Routes = [
     children: [
       { path: '', component: LandingPage, title: title('Diventa espositore') },
       { path: 'stand', component: CatalogPage, title: title('Stand disponibili') },
+      { path: 'richiesta/:codice', component: RequestPage, title: title('Richiesta stand') },
     ],
   },
   {
