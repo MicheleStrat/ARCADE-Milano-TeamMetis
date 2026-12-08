@@ -16,7 +16,7 @@ SELECT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'arcade_session') AS sessi
 \endif
 
 -- Dalla V17 il sito pubblico usa un ruolo ristretto: legge il catalogo e inserisce richieste.
-SELECT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'arcade_public') AS pubblico gset
-if :pubblico
+SELECT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'arcade_public') AS pubblico \gset
+\if :pubblico
   GRANT arcade_public TO arcade_backend;
-endif
+\endif
