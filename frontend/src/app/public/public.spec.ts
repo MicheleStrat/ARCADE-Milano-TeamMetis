@@ -84,6 +84,32 @@ describe('sito pubblico', () => {
     expect(element.querySelectorAll('tbody tr').length).toBe(1);
   });
 
+  it('catalogo: la posizione sta anche sotto il codice, per gli schermi stretti', async () => {
+    const { server, fixture, element } = await render(CatalogPage);
+    server.expectOne('/api/v1/public/stands').flush(catalog);
+    await fixture.whenStable();
+    expect(element.querySelector('tbody th .under')?.textContent?.trim()).toBe('In linea');
+  });
+
+  it('catalogo senza stand in vendita: non dà la colpa ai filtri', async () => {
+    const { server, fixture, text } = await render(CatalogPage);
+    server.expectOne('/api/v1/public/stands').flush({ ...catalog, stands: [] });
+    await fixture.whenStable();
+    expect(text()).toContain('Al momento non ci sono stand in vendita');
+    expect(text()).not.toContain('con questi filtri');
+  });
+
+  it('catalogo: filtri senza risultati', async () => {
+    const { server, fixture, text, element } = await render(CatalogPage);
+    server.expectOne('/api/v1/public/stands').flush(catalog);
+    await fixture.whenStable();
+    const min = element.querySelector<HTMLInputElement>('input[name="minSqm"]')!;
+    min.value = '999';
+    min.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    expect(text()).toContain('Nessuno stand con questi filtri');
+  });
+
   it('catalogo non raggiungibile: errore con Riprova', async () => {
     const { server, fixture, text, element } = await render(CatalogPage);
     server.expectOne('/api/v1/public/stands').flush(null, { status: 503, statusText: 'Down' });

@@ -37,7 +37,7 @@ const FIELDS = [
         <p>Prezzo indicativo: <strong>{{ s.indicativePrice === null ? 'su richiesta' : money(s.indicativePrice) }}</strong>
           (da confermare, IVA esclusa)</p>
       </section>
-      <form class="panel form" novalidate (submit)="submit($event)">
+      <form class="panel form" novalidate (submit)="submit($event)" (input)="recheck($event)">
         @for (f of fields; track f.name) {
           <label>{{ f.label }}
             <input [name]="f.name" [type]="f.type" [attr.autocomplete]="f.complete"
@@ -99,13 +99,18 @@ export class RequestPage {
   readonly categories = computed(() => this.catalog()?.categories ?? []);
   readonly stand = computed(() => this.catalog()?.stands.find((s) => s.standCode === this.code));
 
-  submit(event: Event): void {
-    event.preventDefault();
-    if (this.busy()) return;
-    const form = event.target as HTMLFormElement;
+  /** Mentre si corregge un campo segnato, il suo messaggio si aggiorna subito. Gli altri non cambiano. */
+  recheck(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    if (!this.errors()[input.name]) return;
+    const now = validateRequest(this.read(input.form!))[input.name];
+    this.errors.update(({ [input.name]: _old, ...others }) => (now ? { ...others, [input.name]: now } : others));
+  }
+
+  private read(form: HTMLFormElement): StandRequest {
     const field = (name: string) => form.querySelector<HTMLInputElement>(`[name="${name}"]`)!;
     const text = (name: string) => field(name).value.trim();
-    const request: StandRequest = {
+    return {
       standCode: this.code,
       companyName: text('companyName'),
       vatNumber: text('vatNumber'),
@@ -115,12 +120,19 @@ export class RequestPage {
       email: text('email'),
       privacyAccepted: field('privacyAccepted').checked,
     };
+  }
+
+  submit(event: Event): void {
+    event.preventDefault();
+    if (this.busy()) return;
+    const form = event.target as HTMLFormElement;
+    const request = this.read(form);
     const errors = validateRequest(request);
     this.errors.set(errors);
     this.failure.set(null);
     const first = Object.keys(errors)[0];
     if (first) {
-      field(first).focus();
+      form.querySelector<HTMLInputElement>(`[name="${first}"]`)!.focus();
       return;
     }
     this.busy.set(true);

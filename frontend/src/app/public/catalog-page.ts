@@ -14,7 +14,7 @@ import { loadCatalog } from './public-api';
     @if (data.state().kind !== 'ready') {
       <app-state-box [kind]="data.state().kind === 'error' ? 'error' : 'loading'" (retry)="data.reload()" />
     } @else {
-      <section class="panel settings">
+      <section class="panel settings filters">
         <label>Padiglione
           <select name="pavilion" (change)="set('pavilion', $event)">
             <option value="">Tutti</option>
@@ -37,20 +37,23 @@ import { loadCatalog } from './public-api';
       <p role="status">{{ visible().length }} stand</p>
       @if (visible().length) {
         <section class="panel">
-          <table class="comparison">
+          <!-- Sugli schermi stretti le colonne "wide" spariscono: il padiglione è già nel codice,
+               la posizione passa sotto. -->
+          <table class="comparison catalog">
             <thead>
               <tr>
-                <th scope="col">Stand</th><th scope="col">Padiglione</th><th scope="col">m²</th>
-                <th scope="col">Posizione</th><th scope="col">Prezzo indicativo</th><th scope="col">Richiesta</th>
+                <th scope="col">Stand</th><th scope="col" class="wide">Padiglione</th><th scope="col">m²</th>
+                <th scope="col" class="wide">Posizione</th><th scope="col">Prezzo indicativo</th>
+                <th scope="col">Richiesta</th>
               </tr>
             </thead>
             <tbody>
               @for (s of visible(); track s.standCode) {
                 <tr>
-                  <th scope="row">{{ s.standCode }}</th>
-                  <td>{{ s.pavilionCode }}</td>
+                  <th scope="row">{{ s.standCode }}<span class="under">{{ positions[s.positionType] }}</span></th>
+                  <td class="wide">{{ s.pavilionCode }}</td>
                   <td>{{ decimal(s.sqm) }}</td>
-                  <td>{{ positions[s.positionType] }}</td>
+                  <td class="wide">{{ positions[s.positionType] }}</td>
                   <td>{{ s.indicativePrice === null ? 'su richiesta' : money(s.indicativePrice) }}</td>
                   <td><a [routerLink]="['/espositori/richiesta', s.standCode]">Richiedi</a></td>
                 </tr>
@@ -58,6 +61,8 @@ import { loadCatalog } from './public-api';
             </tbody>
           </table>
         </section>
+      } @else if (!catalog()!.stands.length) {
+        <p>Al momento non ci sono stand in vendita.</p>
       } @else {
         <p>Nessuno stand con questi filtri.</p>
       }
