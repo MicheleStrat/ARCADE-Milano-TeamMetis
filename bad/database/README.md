@@ -28,6 +28,7 @@ Prima le migrazioni del BID `V1`–`V5` (`database/migrations`), poi:
 | `V13__live_map.sql` | Vista dei dati della Mappa3D | V11, V12 |
 | `V14__live_tables.sql` | Copie delle viste Live leggibili da Power Apps, aggiornate da un trigger | V11–V13 |
 | `V15__lead_inbox.sql` | Tabella di ingresso dei contatti dal modulo QR; l'hash dell'email lo calcola il DB | V8, V10 |
+| `V16__live_fiera.sql` | Voce "Tutta la fiera" della Live: viste `live.v_fair*` e `live.refresh` riscritta (totali dei giorni di fiera) | V12–V14 |
 
 Prova del 28/11: V1–V5 del BID + V6–V15 eseguite in quest'ordine su un database PostgreSQL 16 vuoto, senza errori.
 
