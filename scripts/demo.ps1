@@ -259,7 +259,13 @@ function Show-Requests {
     if (-not (Test-Container $Demo)) { throw 'Il database della demo non esiste: esegui prima  .\scripts\demo.ps1 ripristina' }
     Invoke-Docker start $Demo | Out-Null
     Wait-Database $Demo
-    Invoke-Docker exec $Demo psql -U $script:Utente -d $script:Database -v ON_ERROR_STOP=1 -c "select r.request_number as numero, s.stand_code as stand, r.company_name as azienda, r.vat_number as piva, r.contact_name as referente, r.email, to_char(r.created_at at time zone 'Europe/Rome', 'DD/MM HH24:MI') as ricevuta from core.stand_request r join core.stand_edition se using (stand_edition_id) join core.stand s using (stand_id) order by r.request_id"
+    # psql scrive in UTF-8, la console di Windows di solito legge con la pagina 850: senza questo gli accenti si rovinano.
+    $codifica = [Console]::OutputEncoding
+    [Console]::OutputEncoding = [Text.Encoding]::UTF8
+    try {
+        $elenco = Invoke-Docker exec $Demo psql -U $script:Utente -d $script:Database -v ON_ERROR_STOP=1 -c "select r.request_number as numero, s.stand_code as stand, r.company_name as azienda, r.vat_number as piva, r.contact_name as referente, r.email, to_char(r.created_at at time zone 'Europe/Rome', 'DD/MM HH24:MI') as ricevuta from core.stand_request r join core.stand_edition se using (stand_edition_id) join core.stand s using (stand_id) order by r.request_id"
+    } finally { [Console]::OutputEncoding = $codifica }
+    $elenco
 }
 
 function Stop-Demo {

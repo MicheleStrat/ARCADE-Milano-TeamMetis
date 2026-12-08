@@ -62,6 +62,29 @@ describe('richiesta di uno stand', () => {
     server.expectNone(REQUESTS);
   });
 
+  it('correggendo un campo il suo errore si aggiorna subito, gli altri restano', async () => {
+    const { fixture, submit, field } = await open('P1-A01');
+    await submit();
+    const type = async (name: string, value: string) => {
+      field(name).value = value;
+      field(name).dispatchEvent(new Event('input', { bubbles: true }));
+      await fixture.whenStable();
+    };
+    await type('vatNumber', 'IT1');
+    expect(field('vatNumber').getAttribute('aria-invalid')).toBe('true');
+    await type('vatNumber', 'IT00000000999');
+    expect(field('vatNumber').getAttribute('aria-invalid')).toBe('false');
+    expect(field('city').getAttribute('aria-invalid')).toBe('true');
+  });
+
+  it('scrivendo in un campo senza errore non compaiono errori prima dell’invio', async () => {
+    const { fixture, field, element } = await open('P1-A01');
+    field('vatNumber').value = 'IT1';
+    field('vatNumber').dispatchEvent(new Event('input', { bubbles: true }));
+    await fixture.whenStable();
+    expect(element.querySelectorAll('[aria-invalid="true"]').length).toBe(0);
+  });
+
   it('invio valido: corpo corretto, un solo invio, numero di richiesta', async () => {
     const { server, fixture, fill, submit, text } = await open('P1-A01');
     fill();
