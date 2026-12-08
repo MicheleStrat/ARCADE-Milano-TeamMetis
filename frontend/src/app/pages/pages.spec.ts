@@ -50,6 +50,13 @@ describe('pagine', () => {
     expect(text()).not.toContain('+');
   });
 
+  it('Riepilogo: i riquadri saltano l’edizione senza visite, la tabella la mostra', async () => {
+    const future = { ...DEMO_KPI[1], editionYear: 2026, visits: null, visitsDeltaPct: null, prevYear: 2025 };
+    const { element, text } = await render(SummaryPage, { kpi: source([...DEMO_KPI, future]) });
+    expect(text()).toContain('Edizione 2025');
+    expect(element.querySelectorAll('tbody tr').length).toBe(3);
+  });
+
   it('l’etichetta demo segue la sorgente', async () => {
     for (const page of [SummaryPage, VisitsPage, ContractPage]) {
       expect((await render(page)).text()).toContain('dati demo');
