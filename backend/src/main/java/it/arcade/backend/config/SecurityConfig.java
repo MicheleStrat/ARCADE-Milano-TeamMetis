@@ -55,6 +55,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/auth/logout").authenticated()
                         .requestMatchers("/editions").hasAnyRole("ADMIN", "COMMERCIAL", "OPS", "EXHIBITOR")
                         .requestMatchers("/portal/me").hasRole("EXHIBITOR")
+                        .requestMatchers(HttpMethod.GET, "/portal/me/contracts", "/portal/me/visits",
+                                "/portal/me/kpi").hasRole("EXHIBITOR")
                         .requestMatchers(HttpMethod.POST, "/quotes", "/quotes/*/send", "/quotes/*/confirm",
                                 "/quotes/*/contract").hasAnyRole("ADMIN", "COMMERCIAL")
                         .requestMatchers(HttpMethod.GET, "/quotes/*").hasAnyRole("ADMIN", "COMMERCIAL")
