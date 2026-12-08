@@ -6,6 +6,9 @@ import { HomePage } from './pages/home-page';
 import { Shell } from './pages/shell';
 import { SummaryPage } from './pages/summary-page';
 import { VisitsPage } from './pages/visits-page';
+import { CatalogPage } from './public/catalog-page';
+import { LandingPage } from './public/landing-page';
+import { PublicShell } from './public/public-shell';
 import { CrowdPage } from './staff/crowd-page';
 import { EntriesPage } from './staff/entries-page';
 import { StaffLoginPage } from './staff/staff-login-page';
@@ -27,6 +30,14 @@ export const routes: Routes = [
       { path: 'ingressi', component: EntriesPage, title: title('Ingressi e andamento') },
       { path: 'stand', component: StandsPage, title: title('Stand') },
       { path: '', pathMatch: 'full', redirectTo: 'affollamento' },
+    ],
+  },
+  {
+    path: 'espositori',
+    component: PublicShell,
+    children: [
+      { path: '', component: LandingPage, title: title('Diventa espositore') },
+      { path: 'stand', component: CatalogPage, title: title('Stand disponibili') },
     ],
   },
   {

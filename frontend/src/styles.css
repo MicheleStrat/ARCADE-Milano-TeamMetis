@@ -147,6 +147,8 @@ dd.overdue { color: var(--danger); font-weight: 800; }
 .legend { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
 .legend line { stroke: var(--ink); stroke-width: 2.5; }
 
+.cta { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1.25rem; border-radius: 999px; border: 1px solid var(--ink); background: var(--accent); font-weight: 700; text-decoration: none; }
+
 @keyframes appear { from { opacity: 0; } }
 @keyframes arrive { from { opacity: 0; transform: translateY(-0.4rem) scale(0.985); } }
 

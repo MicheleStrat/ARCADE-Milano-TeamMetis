@@ -33,6 +33,7 @@ export function parseExhibitorId(text: string): number | null {
           {{ busy() ? 'Accesso in corso…' : 'Entra' }}
         </button>
         <a routerLink="/staff/accesso">Accesso staff</a>
+        <a routerLink="/espositori">Non sei ancora espositore? Guarda gli stand</a>
       </form>
     </main>
   `,
