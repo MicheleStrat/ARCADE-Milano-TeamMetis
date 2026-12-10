@@ -204,7 +204,7 @@ function Start-Demo($e) {
     Write-Host 'Demo pronta.'
     Write-Host '  Staff:      http://localhost:4200/staff/accesso'
     Write-Host "  Espositori: http://localhost:4200/accesso   (ID $Espositore)"
-    Write-Host '  Sito pubblico: http://localhost:4200/espositori'
+    Write-Host '  Sito pubblico: http://localhost:4200/'
 }
 
 function Invoke-Api([string]$metodo, [string]$percorso, $corpo, [hashtable]$intestazioni) {

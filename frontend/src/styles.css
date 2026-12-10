@@ -157,6 +157,19 @@ dd.overdue { color: var(--danger); font-weight: 800; }
 /* L'area di tocco è più grande della parola, senza alzare le righe. */
 .catalog a { display: inline-block; padding: 0.65rem 0.75rem; margin: -0.65rem -0.75rem; border-radius: 999px; }
 .under { display: none; }
+/* Pagina della fiera: il titolo grande ha interlinea e spaziatura più strette. */
+.hero { padding: 2.5rem 0 2rem; }
+.hero h1 { font-size: clamp(2.75rem, 9vw, 5rem); line-height: 1.02; letter-spacing: -0.035em; margin: 0; }
+.hero p { font-size: 1.35rem; line-height: 1.4; max-width: 34rem; margin: 0.75rem 0 1.5rem; }
+/* Con la foto, il testo sta su una sfumatura scura: si legge anche sopra un'immagine piena di dettagli. */
+.hero.photo { position: relative; display: grid; align-content: end; min-height: min(70vh, 34rem); padding: 0; margin-bottom: 1.5rem; border-radius: 24px; overflow: hidden; color: #fff; background: var(--ink); }
+.hero.photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hero.photo .hero-text { position: relative; padding: 6rem 2rem 2rem; background: linear-gradient(transparent, rgba(10, 12, 18, 0.72) 40%, rgba(10, 12, 18, 0.9)); }
+.hero.photo .cta { margin: 0; }
+.hero.photo :focus-visible { outline-color: #fff; }
+.panel.tile > img { display: block; width: calc(100% + 3rem); max-width: none; margin: -1.25rem -1.5rem 1rem; aspect-ratio: 16 / 9; object-fit: cover; }
+.join { border: 2px solid var(--ink); }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem; margin-bottom: 0; }
 .form { display: grid; gap: 0.75rem; max-width: 34rem; }
 .form label { display: grid; gap: 0.35rem; }
 .form label.check { display: flex; align-items: center; gap: 0.6rem; }

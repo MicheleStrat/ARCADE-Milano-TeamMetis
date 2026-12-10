@@ -23,3 +23,6 @@ dist/
 # Copie dei dati del cliente (dump del database): mai su GitHub
 local-data/
 *.dump
+
+# Foglio usato per scegliere le foto della fiera: non serve al sito
+frontend/public/foto-locali/scelta.svg

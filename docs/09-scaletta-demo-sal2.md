@@ -119,8 +119,9 @@ Eseguire prima il punto 4, poi aprire `http://localhost:4200/accesso`, ID `136`.
 
 ## 7. Sito pubblico: richiesta di uno stand
 
-Aprire `http://localhost:4200/espositori` (anche dal collegamento nella pagina di accesso).
+Aprire `http://localhost:4200/`.
 
+0. **La fiera:** pagina per chi vuole conoscerla; in fondo, "Vuoi partecipare?" porta le aziende agli stand. Date, sede e biglietti 2026 sono "da annunciare". Poi, dal menu, "Vuoi partecipare?".
 1. **Presentazione:** i tre padiglioni con il prezzo al m².
 2. **Stand:** 129 stand liberi dopo il punto 4; lo stand appena venduto (P1-C15) non c'è. Filtrare per padiglione, posizione e metri quadrati.
 3. **Richiedi** su uno stand, inviare il modulo vuoto per mostrare i controlli, poi compilarlo con **dati inventati**.

@@ -6,7 +6,7 @@ Applicazione Angular 21. Specifica: `docs/superpowers/specs/2026-11-28-bid06-por
 
 - **Dal backend:** accesso di prova, logout, profilo, e i dati di Home (pagamenti da fare, stand, ultima edizione), Riepilogo, Visite e Contratto, dagli endpoint `/portal/me/**`.
 - La separazione dei dati tra espositori (`#39`) è provata dai test del backend sui tre endpoint.
-- **Sito pubblico, senza accesso:** `/espositori` (presentazione), `/espositori/stand` (stand liberi e filtri), `/espositori/richiesta/:codice` (richiesta). Le chiamate a `/api/v1/public/**` partono senza token.
+- **Sito pubblico, senza accesso:** `/` (la fiera, per chi vuole conoscerla), `/espositori` ("Vuoi partecipare?": padiglioni e prezzi), `/espositori/stand` (stand liberi e filtri), `/espositori/richiesta/:codice` (richiesta). Le chiamate a `/api/v1/public/**` partono senza token.
 - I dati in `src/app/data/demo-data.ts` sono inventati e servono solo ai test.
 
 ## Avvio
