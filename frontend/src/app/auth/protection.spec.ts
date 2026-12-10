@@ -29,10 +29,13 @@ describe('protezione delle pagine', () => {
 
   it('senza sessione le pagine portano all’accesso', async () => {
     const router = TestBed.inject(Router);
-    for (const path of ['/home', '/riepilogo', '/visite', '/contratto', '/non-esiste']) {
+    for (const path of ['/home', '/riepilogo', '/visite', '/contratto']) {
       await router.navigateByUrl(path);
       expect(router.url).toBe('/accesso');
     }
+    // Un indirizzo che non esiste porta alla pagina pubblica della fiera.
+    await router.navigateByUrl('/non-esiste');
+    expect(router.url).toBe('/');
   });
 
   it('con la sessione si entra, dopo il logout non più', async () => {

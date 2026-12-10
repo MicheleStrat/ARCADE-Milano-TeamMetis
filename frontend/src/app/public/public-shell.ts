@@ -6,10 +6,12 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
   imports: [RouterOutlet, RouterLink, RouterLinkActive],
   template: `
     <header class="chrome topbar">
-      <strong>ARCADE Milano · Espositori</strong>
+      <strong>ARCADE Milano</strong>
       <nav class="pills" aria-label="Sezioni">
+        <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
+          ariaCurrentWhenActive="page">La fiera</a>
         <a routerLink="/espositori" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
-          ariaCurrentWhenActive="page">Presentazione</a>
+          ariaCurrentWhenActive="page">Vuoi partecipare?</a>
         <a routerLink="/espositori/stand" routerLinkActive="active" ariaCurrentWhenActive="page">Stand</a>
       </nav>
       <a routerLink="/accesso">Sei già espositore? Accedi</a>

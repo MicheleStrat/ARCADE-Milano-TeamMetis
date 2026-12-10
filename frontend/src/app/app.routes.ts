@@ -7,6 +7,7 @@ import { Shell } from './pages/shell';
 import { SummaryPage } from './pages/summary-page';
 import { VisitsPage } from './pages/visits-page';
 import { CatalogPage } from './public/catalog-page';
+import { FairPage } from './public/fair-page';
 import { LandingPage } from './public/landing-page';
 import { PublicShell } from './public/public-shell';
 import { RequestPage } from './public/request-page';
@@ -34,6 +35,12 @@ export const routes: Routes = [
     ],
   },
   {
+    path: '',
+    pathMatch: 'full',
+    component: PublicShell,
+    children: [{ path: '', component: FairPage, title: title('La fiera') }],
+  },
+  {
     path: 'espositori',
     component: PublicShell,
     children: [
@@ -52,7 +59,6 @@ export const routes: Routes = [
       { path: 'riepilogo', component: SummaryPage, title: title('Riepilogo') },
       { path: 'visite', component: VisitsPage, title: title('Visite') },
       { path: 'contratto', component: ContractPage, title: title('Contratto') },
-      { path: '', pathMatch: 'full', redirectTo: 'home' },
     ],
   },
   { path: '**', redirectTo: '' },
