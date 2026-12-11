@@ -1,12 +1,12 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<ImportExportXml version="9.2.26111.159" SolutionPackageVersion="9.2" languagecode="1040" generatedBy="CrmLive" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" OrganizationVersion="9.2.26111.159" OrganizationSchemaType="Standard" CRMServerServiceabilityVersion="9.2.26111.00159">
+<ImportExportXml version="9.2.26111.159" SolutionPackageVersion="9.2" languagecode="1040" generatedBy="CrmLive" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" OrganizationVersion="9.2.26111.159" OrganizationSchemaType="Standard" CRMServerServiceabilityVersion="9.2.26112.00162">
   <SolutionManifest>
     <UniqueName>ProgettoMetis</UniqueName>
     <LocalizedNames>
       <LocalizedName description="Progetto Metis" languagecode="1040" />
     </LocalizedNames>
     <Descriptions />
-    <Version>1.0.0.0</Version>
+    <Version>1.0.0.1</Version>
     <Managed>0</Managed>
     <Publisher>
       <UniqueName>Metis</UniqueName>
@@ -91,17 +91,9 @@
       <RootComponent type="300" schemaName="metis_arcadebackoffice_8cf9a" behavior="0" />
       <RootComponent type="300" schemaName="metis_arcadescannervarchi_10f8f" behavior="0" />
       <RootComponent type="300" schemaName="metis_provacancella_26e10" behavior="0" />
+      <RootComponent type="66" schemaName="arc_Arcade.Mappa3D" behavior="0" />
       <RootComponent type="66" schemaName="arc_Arcade.Pianta2D" behavior="0" />
     </RootComponents>
-    <MissingDependencies>
-      <MissingDependency>
-        <Required type="66" schemaName="arc_Arcade.Mappa3D" displayName="arc_Arcade.Mappa3D" solution="Active" />
-        <Dependent type="300" schemaName="metis_arcadebackoffice_8cf9a" displayName="ARCADE Back-office" />
-      </MissingDependency>
-      <MissingDependency>
-        <Required type="66" schemaName="arc_Arcade.Mappa3D" displayName="arc_Arcade.Mappa3D" solution="Active" />
-        <Dependent type="300" schemaName="metis_provacancella_26e10" displayName="Prova Cancella" />
-      </MissingDependency>
-    </MissingDependencies>
+    <MissingDependencies />
   </SolutionManifest>
 </ImportExportXml>
